@@ -1,0 +1,69 @@
+{
+  "name": "tatimer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint . && markdownlint-cli2 && prettier --check .",
+    "preview": "vite preview",
+    "brand": "node scripts/apply-brand.mjs",
+    "android:sync": "npm run build && cap sync android && npm run brand",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:install": "adb install -r android/app/build/outputs/apk/debug/app-debug.apk",
+    "format": "prettier --write . && markdownlint-cli2 --fix",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/roboto": "^5.3.0",
+    "@mui/icons-material": "^9.5.0",
+    "@mui/material": "^9.5.0",
+    "@noriginmedia/norigin-spatial-navigation": "^3.4.0",
+    "i18next": "^27.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
+    "sonner": "^2.0.8"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.2",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^9.39.5",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.14.0",
+    "markdownlint-cli2": "^0.24.2",
+    "prettier": "^3.10.1",
+    "sharp": "^0.35.5",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.1"
+  },
+  "author": {
+    "name": "Gianluca Bassi",
+    "url": "https://github.com/GianlucaBassi"
+  },
+  "license": "UNLICENSED",
+  "description": "Training round timer for combat-sport gyms, for Fire TV",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GianlucaBassi/tatimer.git"
+  },
+  "homepage": "https://github.com/GianlucaBassi/tatimer"
+}

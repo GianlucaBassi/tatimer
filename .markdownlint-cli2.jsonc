@@ -1,0 +1,10 @@
+{
+  // Same engine as the markdownlint editor extension: the editor picks up this file too.
+  "config": {
+    "default": true,
+    // Prose is wrapped at 80 by Prettier; tables and code blocks cannot be wrapped.
+    "MD013": { "line_length": 80, "tables": false, "code_blocks": false }
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", "android/**", "dist/**"]
+}
