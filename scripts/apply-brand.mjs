@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const BG = '#0e1013'
+// Light look on the Fire TV home screen: icon, banner and splash use the light-background logos.
+const BG = '#ffffff'
+const INK = '#16181c'
 
 const brandDir = path.join(root, 'brand')
 const brandFile = path.join(brandDir, 'brand.json')
@@ -32,7 +34,7 @@ const brandPath = (file) => (file ? path.join(brandDir, file) : null)
 function textImage(text, width, height, fontSize) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
-      font-family="Helvetica, Arial, sans-serif" font-weight="500" font-size="${fontSize}" fill="#ffffff">${escapeXml(text)}</text>
+      font-family="Helvetica, Arial, sans-serif" font-weight="500" font-size="${fontSize}" fill="${INK}">${escapeXml(text)}</text>
   </svg>`
   return sharp(Buffer.from(svg)).png().toBuffer()
 }
@@ -62,7 +64,7 @@ console.log(`✔ App name: ${appName}`)
 const workDir = path.join(root, 'node_modules/.cache/tatimer-brand-assets')
 fs.rmSync(workDir, { recursive: true, force: true })
 fs.mkdirSync(workDir, { recursive: true })
-const markFile = brandPath(brand.mark?.darkBg)
+const markFile = brandPath(brand.mark?.lightBg ?? brand.mark?.darkBg)
 const mark = markFile
   ? await sharp(markFile)
       .resize(1024, 1024, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -91,12 +93,14 @@ execFileSync(
 )
 console.log('✔ Icons and splash screens')
 
-// 3. Fire TV banner: 320×180 in drawable-xhdpi, logo centered on the app background.
-const logoFile = brandPath(brand.logo?.darkBg)
+// 3. Fire TV banner: 320×180, logo centered on the light background. In mipmap-xhdpi like the
+// launcher icon: Fire OS 7 does not read launcher images from every resource folder.
+const logoFile = brandPath(brand.logo?.lightBg ?? brand.logo?.darkBg)
 const content = logoFile
   ? await sharp(logoFile).resize(296, 156, { fit: 'inside' }).png().toBuffer()
   : await textImage(appName, 300, 130, 34)
-const bannerDir = path.join(res, 'drawable-xhdpi')
+fs.rmSync(path.join(res, 'drawable-xhdpi/banner.png'), { force: true })
+const bannerDir = path.join(res, 'mipmap-xhdpi')
 fs.mkdirSync(bannerDir, { recursive: true })
 await sharp({ create: { width: 320, height: 180, channels: 4, background: BG } })
   .composite([{ input: content, gravity: 'center' }])

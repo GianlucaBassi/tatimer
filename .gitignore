@@ -30,5 +30,5 @@ dist-ssr
 # Generated from the branding by npm run brand (part of npm run android:sync)
 /android/app/src/main/res/values/brand.xml
 /android/app/src/main/res/drawable*/splash.png
-/android/app/src/main/res/drawable-xhdpi/banner.png
+/android/app/src/main/res/mipmap-xhdpi/banner.png
 /android/app/src/main/res/mipmap-*/ic_launcher*.png

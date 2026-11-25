@@ -7,7 +7,8 @@ android {
         applicationId "app.tatimer"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // Minutes since 1970: every build is newer, so the Fire TV home refreshes the app's name and images.
+        versionCode((int) (System.currentTimeMillis().intdiv(60000)))
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

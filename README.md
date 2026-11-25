@@ -67,7 +67,9 @@ npm run android:install
 The TV asks to allow debugging: accept it. The app shows up in **Your Apps &
 Channels**.
 
-The network is only needed to install: afterwards the app runs offline.
+The network is only needed to install: afterwards the app runs offline. It also
+opens by itself when the Fire Stick boots, because without internet the Fire TV
+home screen does not list the apps.
 
 ## Project structure
 
