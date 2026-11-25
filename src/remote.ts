@@ -52,6 +52,18 @@ const NAVIGATION_KEYS = new Set<RemoteKey>(['up', 'down', 'left', 'right', 'ok']
 
 const handlers: { handler: Handler; modal: boolean }[] = []
 
+/**
+ * Keys down and not yet released. The Fire TV WebView sends a held key as a stream of
+ * keydowns without `repeat`, so a key counts as repeating until its keyup.
+ */
+const held = new Set<RemoteKey>()
+
+function keyDown(key: RemoteKey, repeat: boolean): boolean {
+  const repeating = repeat || held.has(key)
+  held.add(key)
+  return dispatch({ key, repeat: repeating })
+}
+
 /** The topmost modal handler gets every key; without one, handlers run from the top down. */
 function dispatch(e: RemoteEvent): boolean {
   unlockAudio()
@@ -66,7 +78,7 @@ export function installRemote(): void {
     (event) => {
       const key = KEY_MAP[event.key]
       if (!key) return
-      if (dispatch({ key, repeat: event.repeat })) {
+      if (keyDown(key, event.repeat)) {
         event.preventDefault()
         event.stopPropagation()
       } else if (!NAVIGATION_KEYS.has(key)) {
@@ -75,12 +87,23 @@ export function installRemote(): void {
     },
     true
   )
+  window.addEventListener(
+    'keyup',
+    (event) => {
+      const key = KEY_MAP[event.key]
+      if (key) held.delete(key)
+    },
+    true
+  )
+  // Losing focus can swallow a keyup.
+  window.addEventListener('blur', () => held.clear())
 
   window.addEventListener('tvkey', (event) => {
     const { key, type, repeat } = (
       event as CustomEvent<{ key: RemoteKey; type: 'down' | 'up'; repeat: boolean }>
     ).detail
-    if (type === 'down') dispatch({ key, repeat })
+    if (type === 'down') keyDown(key, repeat)
+    else held.delete(key)
   })
 
   if (Capacitor.isNativePlatform()) {
