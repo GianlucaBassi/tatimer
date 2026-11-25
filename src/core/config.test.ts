@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adjustConfig, DEFAULT_CONFIG, sanitizeConfig } from './config'
+import { adjustConfig, DEFAULT_CONFIG, sameSession, sanitizeConfig } from './config'
 import { parsePresets, withOverrides } from './presets'
 
 describe('config', () => {
@@ -25,6 +25,21 @@ describe('config', () => {
       mode: 'rounds',
       rounds: 3
     })
+  })
+})
+
+describe('same session', () => {
+  it('compares the values that matter', () => {
+    expect(sameSession(DEFAULT_CONFIG, { ...DEFAULT_CONFIG })).toBe(true)
+    expect(sameSession(DEFAULT_CONFIG, { ...DEFAULT_CONFIG, restSec: 90 })).toBe(false)
+    expect(sameSession(DEFAULT_CONFIG, { ...DEFAULT_CONFIG, prepSec: 5 })).toBe(false)
+  })
+
+  it('ignores what the mode does not use', () => {
+    const unlimited = { ...DEFAULT_CONFIG, unlimitedRounds: true }
+    expect(sameSession(unlimited, { ...unlimited, rounds: 9 })).toBe(true)
+    const stopwatch = { ...DEFAULT_CONFIG, mode: 'stopwatch' as const }
+    expect(sameSession(stopwatch, { ...stopwatch, workSec: 60, rounds: 2 })).toBe(true)
   })
 })
 

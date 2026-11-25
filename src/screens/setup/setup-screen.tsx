@@ -7,7 +7,7 @@ import Box from '@mui/material/Box'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { adjustConfig, type ConfigField, type TimerConfig } from '../../core/config'
+import { adjustConfig, sameSession, type ConfigField, type TimerConfig } from '../../core/config'
 import { formatClock } from '../../core/format'
 import type { Preset } from '../../core/presets'
 import { describePreset, useLocalize } from '../../i18n'
@@ -85,7 +85,7 @@ function PresetList({
       <Box
         sx={{
           pb: 0.6,
-          fontSize: u(2),
+          fontSize: u(2.4),
           letterSpacing: u(0.35),
           textTransform: 'uppercase',
           color: 'primary.main',
@@ -103,15 +103,15 @@ function PresetList({
             sx={{
               flexDirection: 'column',
               alignItems: 'flex-start',
-              gap: 0.3,
-              py: 1.1,
-              px: 2,
+              gap: 0.4,
+              py: 1.3,
+              px: 2.2,
               textAlign: 'left',
               bgcolor: 'background.paper'
             }}>
-            <Box sx={{ fontSize: u(2.7) }}>{title}</Box>
+            <Box sx={{ fontSize: u(3.4) }}>{title}</Box>
             {subtitle && (
-              <Box sx={{ fontSize: u(2), fontWeight: 400, color: 'text.secondary' }}>
+              <Box sx={{ fontSize: u(2.6), fontWeight: 400, color: 'text.secondary' }}>
                 {subtitle}
               </Box>
             )}
@@ -177,6 +177,11 @@ export function SetupScreen({
   )
 
   const savePreset = (preset: Preset) => {
+    const twin = presets.find((p) => sameSession(p.config, config))
+    if (twin) {
+      toast(t('setup.presetExists', { name: describePreset(twin, t, localize).title }))
+      return
+    }
     onSavePreset(preset, config)
     const { title } = describePreset({ id: preset.id, config }, t, localize)
     toast(t('setup.presetSaved', { name: title }))
@@ -218,7 +223,7 @@ export function SetupScreen({
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `${u(42)} 1fr`,
+            gridTemplateColumns: `${u(50)} 1fr`,
             gap: 5.3,
             minHeight: 0
           }}>

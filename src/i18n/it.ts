@@ -50,6 +50,7 @@ export const it = {
     start: 'Avvia',
     soundOff: 'Suoni disattivati',
     presetSaved: 'Preset «{{name}}» aggiornato',
+    presetExists: 'Queste impostazioni sono già nel preset «{{name}}»',
     legend: {
       move: 'Naviga',
       select: 'Seleziona',

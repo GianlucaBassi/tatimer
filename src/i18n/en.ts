@@ -52,6 +52,7 @@ export const en: Messages = {
     start: 'Start',
     soundOff: 'Sound off',
     presetSaved: 'Preset “{{name}}” updated',
+    presetExists: 'These settings are already in preset “{{name}}”',
     legend: {
       move: 'Navigate',
       select: 'Select',

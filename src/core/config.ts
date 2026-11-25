@@ -64,3 +64,16 @@ export function sanitizeConfig(raw: unknown, fallback: TimerConfig = DEFAULT_CON
     goldenScore: bool('goldenScore')
   }
 }
+
+/** Whether two configs run the same session: values the mode ignores do not count. */
+export function sameSession(a: TimerConfig, b: TimerConfig): boolean {
+  if (a.mode !== b.mode || a.prepSec !== b.prepSec) return false
+  if (a.mode === 'stopwatch') return true
+  return (
+    a.workSec === b.workSec &&
+    a.restSec === b.restSec &&
+    a.goldenScore === b.goldenScore &&
+    a.unlimitedRounds === b.unlimitedRounds &&
+    (a.unlimitedRounds || a.rounds === b.rounds)
+  )
+}

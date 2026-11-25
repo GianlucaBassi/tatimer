@@ -1,6 +1,6 @@
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider } from '@mui/material/styles'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Toaster } from 'sonner'
 import { brand } from './brand'
 import { DEFAULT_CONFIG, type TimerConfig } from './core/config'
@@ -69,9 +69,14 @@ export function App() {
         position='bottom-center'
         offset={u(10)}
         theme={themeMode}
+        // Room for one-line messages; each toast shrinks to its text and stays centered.
+        style={{ '--width': u(110) } as CSSProperties}
         toastOptions={{
           style: {
-            width: 'auto',
+            width: 'fit-content',
+            left: 0,
+            right: 0,
+            marginInline: 'auto',
             padding: `${u(1.8)} ${u(4.3)}`,
             fontSize: u(2.8),
             color: COLORS.text,
