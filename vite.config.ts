@@ -11,10 +11,13 @@ const VIRTUAL_ID = 'virtual:brand'
 const RESOLVED_ID = '\0' + VIRTUAL_ID
 
 interface BrandFile {
-  appName?: string
+  gymName?: string
   logo?: { darkBg?: string; lightBg?: string } | null
   mark?: { darkBg?: string; lightBg?: string } | null
 }
+
+/** "Tatimer - <gym>", or just "Tatimer" without branding. Keep in sync with apply-brand.mjs. */
+const appName = (gymName?: string) => (gymName?.trim() ? `Tatimer - ${gymName.trim()}` : 'Tatimer')
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -68,7 +71,7 @@ function brandPlugin(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        return html.replaceAll('%APP_NAME%', escapeHtml(read().appName ?? 'Tatimer'))
+        return html.replaceAll('%APP_NAME%', escapeHtml(appName(read().gymName)))
       }
     }
   }

@@ -31,8 +31,7 @@ All fields are optional.
 
 | Field             | Purpose                                                                         |
 | ----------------- | ------------------------------------------------------------------------------- |
-| `gymName`         | Gym name; shown as text when there is no logo                                   |
-| `appName`         | App name under the Fire TV icon. Default: `gymName`                             |
+| `gymName`         | Gym name: shown as text when there is no logo; the app is named "Tatimer - …"   |
 | `primaryColor`    | Accent color (`#RRGGBB`): Start button, selected options, focus                 |
 | `logo`            | `{ "darkBg": "...", "lightBg": "..." }`: full logo for the dark and light theme |
 | `mark`            | `{ "darkBg": "...", "lightBg": "..." }`: square mark, for the Android icon      |
@@ -44,7 +43,6 @@ When only one of `darkBg` and `lightBg` is given, it is used for both themes.
 ```json
 {
   "gymName": "My Gym",
-  "appName": "My Gym Timer",
   "primaryColor": "#CF2D2F",
   "logo": { "darkBg": "logo-dark-bg.png", "lightBg": "logo-light-bg.png" },
   "mark": { "darkBg": "mark-dark-bg.png" }

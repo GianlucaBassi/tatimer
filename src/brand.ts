@@ -9,7 +9,6 @@ export interface BrandImage {
 
 export interface Brand {
   gymName: string
-  appName: string
   primaryColor: string
   logo: BrandImage | null
   mark: BrandImage | null
@@ -38,7 +37,6 @@ function loadBrand(): Brand {
   const primary = text(raw.primaryColor, '')
   return {
     gymName,
-    appName: text(raw.appName, gymName),
     primaryColor: HEX_COLOR.test(primary) ? primary : '#2E7D32',
     logo: image(brandAssets.logoDarkBg, brandAssets.logoLightBg),
     mark: image(brandAssets.markDarkBg, brandAssets.markLightBg),

@@ -14,7 +14,9 @@ const BG = '#0e1013'
 const brandDir = path.join(root, 'brand')
 const brandFile = path.join(brandDir, 'brand.json')
 const brand = fs.existsSync(brandFile) ? JSON.parse(fs.readFileSync(brandFile, 'utf8')) : {}
-const appName = brand.appName || brand.gymName || 'Tatimer'
+const gymName = brand.gymName?.trim()
+// Same rule as appName() in vite.config.ts.
+const appName = gymName ? `Tatimer - ${gymName}` : 'Tatimer'
 
 const res = path.join(root, 'android/app/src/main/res')
 if (!fs.existsSync(res)) {
@@ -66,7 +68,7 @@ const mark = markFile
       .resize(1024, 1024, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .png()
       .toBuffer()
-  : await textImage(initials(appName), 1024, 1024, 460)
+  : await textImage(initials(gymName || appName), 1024, 1024, 460)
 await sharp(mark).toFile(path.join(workDir, 'logo.png'))
 execFileSync(
   'npx',
