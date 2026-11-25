@@ -51,6 +51,18 @@ describe('time flow', () => {
     expect(v.seconds).toBe(59)
   })
 
+  it('gets ready again between a rest and the next round', () => {
+    let s = createSession(cfg({ prepSec: 10, workSec: 60, restSec: 30, rounds: 2 }), 0)
+    s = act(s, { type: 'tick' }, 70_000)
+    expect(s).toMatchObject({ phase: 'rest', round: 1 })
+    expect(at(s, 70_000).next).toEqual({ kind: 'prep' })
+    s = act(s, { type: 'tick' }, 100_000)
+    expect(s).toMatchObject({ phase: 'prep', round: 2 })
+    expect(at(s, 100_000).next).toEqual({ kind: 'round', round: 2 })
+    s = act(s, { type: 'tick' }, 110_000)
+    expect(s).toMatchObject({ phase: 'work', round: 2, completedRounds: 1 })
+  })
+
   it('runs a full session: round, rest, round, done', () => {
     let s = createSession(cfg({ workSec: 60, restSec: 30, rounds: 2 }), 0)
     s = act(s, { type: 'tick' }, 60_000)

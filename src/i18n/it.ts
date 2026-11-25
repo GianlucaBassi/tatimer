@@ -74,6 +74,7 @@ export const it = {
     next: {
       round: 'poi round {{round}}',
       rest: 'poi {{time}} di riposo',
+      prep: 'poi preparazione',
       golden: 'poi golden score',
       lastRound: 'ultimo round'
     },

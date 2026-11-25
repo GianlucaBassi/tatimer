@@ -89,7 +89,7 @@ function advance(state: TimerState, at: number): TimerState {
     state.phase === 'prep' ? state : { ...state, totalMs: state.totalMs + elapsedMs(state, at) }
   switch (s.phase) {
     case 'prep':
-      return enter(s, s.config.mode === 'stopwatch' ? 'stopwatch' : 'work', 1, at)
+      return enter(s, s.config.mode === 'stopwatch' ? 'stopwatch' : 'work', s.round, at)
     case 'work': {
       const ended = { ...s, completedRounds: s.completedRounds + 1 }
       return ended.config.goldenScore
@@ -97,7 +97,8 @@ function advance(state: TimerState, at: number): TimerState {
         : afterRound(ended, at)
     }
     case 'rest':
-      return enter(s, 'work', s.round + 1, at)
+      // Get-ready also comes between a rest and the next round.
+      return enter(s, s.config.prepSec > 0 ? 'prep' : 'work', s.round + 1, at)
     case 'timeUp':
       return afterRound(s, at)
     case 'golden':
@@ -211,6 +212,7 @@ export function reduce(state: TimerState, action: TimerAction, now: number): Tim
 
 export type NextUp =
   | { kind: 'round'; round: number }
+  | { kind: 'prep' }
   | { kind: 'rest'; seconds: number }
   | { kind: 'golden' }
   | { kind: 'lastRound' }
@@ -242,7 +244,7 @@ export interface TimerView {
 function nextUp(s: TimerState): NextUp {
   switch (s.phase) {
     case 'prep':
-      return s.config.mode === 'stopwatch' ? null : { kind: 'round', round: 1 }
+      return s.config.mode === 'stopwatch' ? null : { kind: 'round', round: s.round }
     case 'work':
       if (s.config.goldenScore) return { kind: 'golden' }
       if (isLastRound(s)) return { kind: 'lastRound' }
@@ -250,7 +252,7 @@ function nextUp(s: TimerState): NextUp {
         ? { kind: 'rest', seconds: nextRestMs(s) / 1000 }
         : { kind: 'round', round: s.round + 1 }
     case 'rest':
-      return { kind: 'round', round: s.round + 1 }
+      return s.config.prepSec > 0 ? { kind: 'prep' } : { kind: 'round', round: s.round + 1 }
     default:
       return null
   }
@@ -330,6 +332,8 @@ export function deriveEvents(prev: TimerView | null, next: TimerView): SoundEven
     if (prev.phase === 'work' || (isCountUp(prev.phase) && next.phase === 'done'))
       out.push('roundEnd')
     if (starts) out.push('roundStart')
+    // A short get-ready starts inside the countdown: its first second beeps too.
+    if (next.phase === 'prep' && inCountdown(next)) out.push('countdown')
     return out
   }
 
