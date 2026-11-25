@@ -10,7 +10,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRemote, type RemoteEvent } from '../remote'
 import { KeyLegend, LEGEND_POSITION, RemoteKey } from './layout'
-import { COLORS, u } from './theme'
+import { COLORS, fs, u } from './theme'
 
 interface OverlayProps {
   title: ReactNode
@@ -89,7 +89,7 @@ export function Overlay({
             bgcolor: 'background.paper',
             borderRadius: u(2)
           }}>
-          <Box sx={{ fontSize: u(4.4), fontWeight: 700 }}>{title}</Box>
+          <Box sx={{ fontSize: fs(4.4), fontWeight: 700 }}>{title}</Box>
           {children}
         </Box>
         <KeyLegend

@@ -7,6 +7,12 @@ import type { TimerView } from '../core/engine'
  */
 export const u = (n: number) => `calc(var(--u) * ${n})`
 export const iconSize = (n: number) => ({ fontSize: u(n) })
+/** Font size: the stage unit times the user's text size (see TEXT_SCALES). */
+export const fs = (n: number) => `calc(var(--u) * ${n} * var(--text-scale))`
+
+/** Text sizes offered in the settings. */
+export const TEXT_SCALES = [1, 1.15, 1.3] as const
+export type TextScale = (typeof TEXT_SCALES)[number]
 
 export type ThemeMode = 'dark' | 'light'
 
@@ -102,7 +108,7 @@ export function phaseRgb(v: TimerView): RGB {
 
 const FOCUSED = '&:focus, &[data-focused]'
 
-export function createTvTheme(primary: string, mode: ThemeMode) {
+export function createTvTheme(primary: string, mode: ThemeMode, textScale: TextScale) {
   const colors = PALETTES[mode]
   return createTheme({
     spacing: (n: number) => u(n),
@@ -149,7 +155,8 @@ export function createTvTheme(primary: string, mode: ThemeMode) {
         styleOverrides: {
           ':root': {
             ...Object.fromEntries(Object.entries(colors).map(([name, c]) => [`--c-${name}`, c])),
-            '--u': 'min(1vh, 0.5625vw)'
+            '--u': 'min(1vh, 0.5625vw)',
+            '--text-scale': textScale
           },
           'html, body, #root': { height: '100%', overflow: 'hidden', background: COLORS.bg },
           body: { userSelect: 'none', fontVariantNumeric: 'tabular-nums' },

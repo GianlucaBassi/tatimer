@@ -14,7 +14,7 @@ import { describePreset, useLocalize } from '../../i18n'
 import { useRemote } from '../../remote'
 import { BrandLogo, Clock, KeyLegend, RemoteKey } from '../../ui/layout'
 import type { Preferences } from '../../storage'
-import { iconSize, u } from '../../ui/theme'
+import { fs, iconSize, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 import { SettingsOverlay } from './settings-overlay'
 
@@ -43,15 +43,15 @@ function StepperCard({
     <Box
       sx={{
         display: 'grid',
-        gap: 1.2,
-        p: 1.6,
+        gap: 0.9,
+        p: 1.3,
         textAlign: 'center',
         bgcolor: 'background.paper',
         borderRadius: u(1.4),
         opacity: disabled ? 0.4 : 1
       }}>
-      <Box sx={{ fontSize: u(6), fontWeight: 700, lineHeight: 1.05 }}>{value}</Box>
-      <Box sx={{ fontSize: u(2.3), color: 'text.secondary' }}>{label}</Box>
+      <Box sx={{ fontSize: fs(6), fontWeight: 700, lineHeight: 1.05 }}>{value}</Box>
+      <Box sx={{ fontSize: fs(2.3), color: 'text.secondary' }}>{label}</Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${steps.length}, 1fr)`, gap: 1.2 }}>
         {steps.map((step) => (
           <TvButton
@@ -60,7 +60,7 @@ function StepperCard({
             repeat={step.repeat ?? true}
             selected={step.selected}
             disabled={disabled}
-            sx={{ height: u(6.6), fontSize: u(2.7) }}>
+            sx={{ height: u(6.6), fontSize: fs(2.7) }}>
             {step.label}
           </TvButton>
         ))}
@@ -85,7 +85,7 @@ function PresetList({
       <Box
         sx={{
           pb: 0.6,
-          fontSize: u(2.4),
+          fontSize: fs(2.4),
           letterSpacing: u(0.35),
           textTransform: 'uppercase',
           color: 'primary.main',
@@ -201,8 +201,8 @@ export function SetupScreen({
           px: 7,
           pb: 3
         }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: u(12) }}>
-          <BrandLogo height={12} />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: u(15) }}>
+          <BrandLogo height={15} />
           <Box sx={{ flex: 1 }} />
           {!preferences.soundOn && (
             <VolumeOffTwoTone
@@ -233,7 +233,7 @@ export function SetupScreen({
             onSave={savePreset}
           />
 
-          <Box sx={{ display: 'grid', alignContent: 'start', gap: 2.2 }}>
+          <Box sx={{ display: 'grid', alignContent: 'start', gap: 1.8 }}>
             <Box
               sx={{
                 display: 'grid',
@@ -247,14 +247,14 @@ export function SetupScreen({
                 tone='ghost'
                 selected={!stopwatch}
                 onPress={() => onChange({ ...config, mode: 'rounds' })}
-                sx={{ height: u(6.4), fontSize: u(2.8) }}>
+                sx={{ height: u(6.4), fontSize: fs(2.8) }}>
                 {t('setup.modeRounds')}
               </TvButton>
               <TvButton
                 tone='ghost'
                 selected={stopwatch}
                 onPress={() => onChange({ ...config, mode: 'stopwatch' })}
-                sx={{ height: u(6.4), fontSize: u(2.8) }}>
+                sx={{ height: u(6.4), fontSize: fs(2.8) }}>
                 {t('setup.modeStopwatch')}
               </TvButton>
             </Box>
@@ -263,7 +263,7 @@ export function SetupScreen({
               sx={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                rowGap: 2.2,
+                rowGap: 1.8,
                 columnGap: 2.5
               }}>
               <StepperCard

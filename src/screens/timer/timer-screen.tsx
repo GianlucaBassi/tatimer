@@ -10,7 +10,7 @@ import { useRemote } from '../../remote'
 import type { Preferences } from '../../storage'
 import { BrandLogo, Clock, KeyLegend, LEGEND_POSITION, RemoteKey } from '../../ui/layout'
 import { TimerDial } from '../../ui/timer-dial'
-import { COLORS, isFinalSeconds, phaseRgb, rgba, u } from '../../ui/theme'
+import { COLORS, fs, isFinalSeconds, phaseRgb, rgba, u } from '../../ui/theme'
 import { DoneOverlay, MenuOverlay, TimeUpOverlay } from './timer-overlays'
 import { useTimer } from './use-timer'
 
@@ -144,7 +144,7 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
         background: `linear-gradient(${tint}, ${tint}), ${COLORS.bg}`
       }}>
       <Box sx={{ position: 'absolute', top: u(4.5), left: u(7) }}>
-        <BrandLogo height={12} />
+        <BrandLogo height={16} />
       </Box>
       <Box sx={{ position: 'absolute', top: u(3.5), right: u(7) }}>
         <Clock size={11} />
@@ -159,8 +159,10 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
             minWidth: u(20),
             textAlign: 'center'
           }}>
-          <Box sx={{ fontSize: u(14), fontWeight: 700, lineHeight: 1 }}>{view.completedRounds}</Box>
-          <Box sx={{ fontSize: u(4), letterSpacing: u(0.2), color: 'text.secondary' }}>
+          <Box sx={{ fontSize: fs(14), fontWeight: 700, lineHeight: 1 }}>
+            {view.completedRounds}
+          </Box>
+          <Box sx={{ fontSize: fs(4), letterSpacing: u(0.2), color: 'text.secondary' }}>
             {t('timer.completed')}
           </Box>
         </Box>
@@ -207,7 +209,7 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
             transform: 'translateX(-50%)',
             px: 5.3,
             py: 1.6,
-            fontSize: u(3),
+            fontSize: fs(3),
             bgcolor: COLORS.surfaceHi,
             borderRadius: u(1.2)
           }}>

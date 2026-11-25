@@ -131,6 +131,8 @@ export const en: Messages = {
     sound: 'Sound',
     on: 'On',
     off: 'Off',
+    textSize: 'Text size',
+    percent: '{{value}}%',
     theme: 'Theme',
     dark: 'Dark',
     light: 'Light',

@@ -9,7 +9,7 @@ import { SetupScreen } from './screens/setup/setup-screen'
 import { TimerScreen } from './screens/timer/timer-screen'
 import * as settings from './storage'
 import { Stage } from './ui/layout'
-import { COLORS, createTvTheme, u } from './ui/theme'
+import { COLORS, createTvTheme, fs, u } from './ui/theme'
 
 const initialConfig = () => settings.loadConfig() ?? brand.presets[0]?.config ?? DEFAULT_CONFIG
 
@@ -17,8 +17,11 @@ export function App() {
   const [config, setConfig] = useState(initialConfig)
   const [overrides, setOverrides] = useState(settings.loadPresetOverrides)
   const [preferences, setPreferences] = useState(settings.loadPreferences)
-  const { themeMode } = preferences
-  const theme = useMemo(() => createTvTheme(brand.primaryColor, themeMode), [themeMode])
+  const { themeMode, textScale } = preferences
+  const theme = useMemo(
+    () => createTvTheme(brand.primaryColor, themeMode, textScale),
+    [themeMode, textScale]
+  )
   // A new key remounts the timer screen, so "start again" gets a fresh session.
   const [session, setSession] = useState<{ config: TimerConfig; key: number } | null>(null)
 
@@ -78,7 +81,7 @@ export function App() {
             right: 0,
             marginInline: 'auto',
             padding: `${u(1.8)} ${u(4.3)}`,
-            fontSize: u(2.8),
+            fontSize: fs(2.8),
             color: COLORS.text,
             background: COLORS.surfaceHi,
             border: 'none'

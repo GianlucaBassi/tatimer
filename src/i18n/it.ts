@@ -134,6 +134,8 @@ export const it = {
     sound: 'Suoni',
     on: 'Attivi',
     off: 'Disattivati',
+    textSize: 'Dimensione testo',
+    percent: '{{value}}%',
     theme: 'Tema',
     dark: 'Scuro',
     light: 'Chiaro',

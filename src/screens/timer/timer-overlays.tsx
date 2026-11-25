@@ -15,13 +15,13 @@ import { isCountUp, type TimerAction, type TimerView } from '../../core/engine'
 import { formatClock } from '../../core/format'
 import { BrandLogo } from '../../ui/layout'
 import { Overlay } from '../../ui/overlay'
-import { COLORS, iconSize, u } from '../../ui/theme'
+import { COLORS, fs, iconSize, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 import type { TimerDispatch } from './use-timer'
 
-const button = { height: u(7), fontSize: u(2.9) }
+const button = { height: u(7), fontSize: fs(2.9) }
 const icon = iconSize(3.4)
-const bigButton = { height: u(9), fontSize: u(3.4) }
+const bigButton = { height: u(9), fontSize: fs(3.4) }
 const bigIcon = iconSize(4)
 
 interface MenuOverlayProps {
@@ -97,8 +97,8 @@ export function MenuOverlay({ view, act, onClose, onExit }: MenuOverlayProps) {
             {t('steps.minus30s')}
           </TvButton>
           <Box sx={{ minWidth: u(25) }}>
-            <Box sx={{ fontSize: u(2.2), color: 'text.secondary' }}>{t('menu.nextRest')}</Box>
-            <Box sx={{ fontSize: u(4.4), fontWeight: 700 }}>{formatClock(view.restSec)}</Box>
+            <Box sx={{ fontSize: fs(2.2), color: 'text.secondary' }}>{t('menu.nextRest')}</Box>
+            <Box sx={{ fontSize: fs(4.4), fontWeight: 700 }}>{formatClock(view.restSec)}</Box>
           </Box>
           <TvButton
             repeat
@@ -206,7 +206,7 @@ export function DoneOverlay({ view, act, onRestart, onExit }: DoneOverlayProps) 
         onRestart()
         return true
       }}>
-      <Box sx={{ fontSize: u(3.2), color: 'text.secondary' }}>
+      <Box sx={{ fontSize: fs(3.2), color: 'text.secondary' }}>
         {view.mode === 'stopwatch'
           ? t('done.stopwatch', { total })
           : t('done.summary', { count: view.completedRounds, total })}

@@ -84,10 +84,10 @@ export function TimerDial({
         x='100'
         y='143'
         textAnchor='middle'
-        fontSize='12'
         fontWeight='700'
         letterSpacing='2'
         fill={paused ? COLORS.text : color}
+        fontSize='12'
         style={{ filter: COLORS.phaseTextFilter }}
         className={paused ? 'tt-blink' : undefined}>
         {phaseLabel}

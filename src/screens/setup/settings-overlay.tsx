@@ -1,6 +1,7 @@
 import CloseTwoTone from '@mui/icons-material/CloseTwoTone'
 import ContrastTwoTone from '@mui/icons-material/ContrastTwoTone'
 import DarkModeTwoTone from '@mui/icons-material/DarkModeTwoTone'
+import FormatSizeTwoTone from '@mui/icons-material/FormatSizeTwoTone'
 import LightModeTwoTone from '@mui/icons-material/LightModeTwoTone'
 import TranslateTwoTone from '@mui/icons-material/TranslateTwoTone'
 import VolumeOffTwoTone from '@mui/icons-material/VolumeOffTwoTone'
@@ -11,10 +12,10 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, RESOURCES } from '../../i18n'
 import { Overlay } from '../../ui/overlay'
 import type { Preferences } from '../../storage'
-import { iconSize, u } from '../../ui/theme'
+import { fs, iconSize, u, TEXT_SCALES } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 
-const button = { height: u(7), fontSize: u(2.8) }
+const button = { height: u(7), fontSize: fs(2.8) }
 const buttonIcon = iconSize(3)
 
 function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -25,7 +26,8 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
           display: 'flex',
           alignItems: 'center',
           gap: 1,
-          fontSize: u(2.8),
+          fontSize: fs(2.8),
+          whiteSpace: 'nowrap',
           color: 'text.secondary'
         }}>
         {icon}
@@ -55,7 +57,7 @@ export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOver
       defaultFocus='settings-close'
       onBack={onClose}
       backLabel={t('settings.close')}
-      width={92}>
+      width={104}>
       <Row
         icon={<VolumeUpTwoTone sx={iconSize(3.4)} />}
         label={t('settings.sound')}>
@@ -93,6 +95,20 @@ export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOver
             </TvButton>
           )
         })}
+      </Row>
+      <Row
+        icon={<FormatSizeTwoTone sx={iconSize(3.4)} />}
+        label={t('settings.textSize')}>
+        {TEXT_SCALES.map((scale) => (
+          <TvButton
+            key={scale}
+            tone='ghost'
+            selected={preferences.textScale === scale}
+            onPress={() => onChange({ textScale: scale })}
+            sx={button}>
+            {t('settings.percent', { value: Math.round(scale * 100) })}
+          </TvButton>
+        ))}
       </Row>
       <Row
         icon={<TranslateTwoTone sx={iconSize(3.4)} />}

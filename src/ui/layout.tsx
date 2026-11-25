@@ -13,7 +13,7 @@ import { useTheme, type SxProps, type Theme } from '@mui/material/styles'
 import { useEffect, useState, type ReactNode } from 'react'
 import { brand } from '../brand'
 import { formatTimeOfDay } from '../core/format'
-import { COLORS, iconSize, u } from './theme'
+import { COLORS, fs, iconSize, u } from './theme'
 
 /**
  * 16:9 stage, letterboxed on landscape screens and full screen in portrait. The transform
@@ -58,7 +58,7 @@ export function BrandLogo({ height }: { height: number }) {
     )
   }
   return (
-    <Box sx={{ fontSize: u(height * 0.45), fontWeight: 700, lineHeight: u(height) }}>
+    <Box sx={{ fontSize: fs(height * 0.45), fontWeight: 700, lineHeight: u(height) }}>
       {brand.gymName}
     </Box>
   )
@@ -73,7 +73,7 @@ export function Clock({ size }: { size: number }) {
     return () => window.clearInterval(id)
   }, [])
 
-  return <Box sx={{ fontSize: u(size), fontWeight: 700, lineHeight: 1 }}>{time}</Box>
+  return <Box sx={{ fontSize: fs(size), fontWeight: 700, lineHeight: 1 }}>{time}</Box>
 }
 
 const keyIcon = iconSize(3.2)
@@ -125,6 +125,7 @@ export function KeyLegend({
           justifyContent: 'center',
           rowGap: 0.8,
           columnGap: 4,
+          // Not scaled with the text size: it must stay on one line.
           fontSize: u(2.9),
           color: 'text.secondary'
         },
