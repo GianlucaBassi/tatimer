@@ -24,14 +24,13 @@ npm run dev
 
 Open <http://localhost:5173>. The keyboard stands in for the remote:
 
-| Remote     | Keyboard                    |
-| ---------- | --------------------------- |
-| Arrows, OK | Arrows, Enter               |
-| Back       | Esc or Backspace            |
-| ⏯          | Space or `P`                |
-| ⏪ ⏩      | `,` and `.`                 |
-| ☰ Menu    | `M`                         |
-| Hold OK    | Hold Enter (or right-click) |
+| Remote     | Keyboard         |
+| ---------- | ---------------- |
+| Arrows, OK | Arrows, Enter    |
+| Back       | Esc or Backspace |
+| ⏯          | Space or `P`     |
+| ⏪ ⏩      | `,` and `.`      |
+| ☰ Menu    | `M`              |
 
 ## Commands
 

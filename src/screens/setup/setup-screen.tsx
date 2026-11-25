@@ -1,5 +1,8 @@
 import AllInclusiveTwoTone from '@mui/icons-material/AllInclusiveTwoTone'
+import CloseTwoTone from '@mui/icons-material/CloseTwoTone'
+import DeleteTwoTone from '@mui/icons-material/DeleteTwoTone'
 import PlayArrowTwoTone from '@mui/icons-material/PlayArrowTwoTone'
+import SaveTwoTone from '@mui/icons-material/SaveTwoTone'
 import SettingsTwoTone from '@mui/icons-material/SettingsTwoTone'
 import VolumeOffTwoTone from '@mui/icons-material/VolumeOffTwoTone'
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
@@ -7,14 +10,15 @@ import Box from '@mui/material/Box'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { adjustConfig, sameSession, type ConfigField, type TimerConfig } from '../../core/config'
+import { adjustConfig, type ConfigField, type TimerConfig } from '../../core/config'
 import { formatClock } from '../../core/format'
-import type { Preset } from '../../core/presets'
+import { findTwin, type Preset } from '../../core/presets'
 import { describePreset, useLocalize } from '../../i18n'
 import { useRemote } from '../../remote'
 import { BrandLogo, Clock, KeyLegend, RemoteKey } from '../../ui/layout'
 import type { Preferences } from '../../storage'
-import { fs, iconSize, u } from '../../ui/theme'
+import { Overlay } from '../../ui/overlay'
+import { COLORS, fs, iconSize, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 import { SettingsOverlay } from './settings-overlay'
 
@@ -69,19 +73,32 @@ function StepperCard({
   )
 }
 
+const SAVE_KEY = 'preset-save'
+
 function PresetList({
   presets,
   onStart,
-  onSave
+  onDelete
 }: {
   presets: Preset[]
   onStart: (config: TimerConfig) => void
-  onSave: (preset: Preset) => void
+  onDelete: (preset: Preset) => void
 }) {
   const { t } = useTranslation()
   const localize = useLocalize()
   return (
-    <Box sx={{ display: 'grid', alignContent: 'start', gap: 1.1 }}>
+    <Box
+      sx={{
+        display: 'grid',
+        alignContent: 'start',
+        gap: 1.1,
+        minHeight: 0,
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
+        // Room for the focus outline and zoom.
+        p: 1,
+        m: -1
+      }}>
       <Box
         sx={{
           pb: 0.6,
@@ -96,29 +113,77 @@ function PresetList({
       {presets.map((preset) => {
         const { title, subtitle } = describePreset(preset, t, localize)
         return (
-          <TvButton
+          <Box
             key={preset.id}
-            onPress={() => onStart(preset.config)}
-            onLongPress={() => onSave(preset)}
-            sx={{
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 0.4,
-              py: 1.3,
-              px: 2.2,
-              textAlign: 'left',
-              bgcolor: 'background.paper'
-            }}>
-            <Box sx={{ fontSize: u(3.4) }}>{title}</Box>
-            {subtitle && (
-              <Box sx={{ fontSize: u(2.6), fontWeight: 400, color: 'text.secondary' }}>
-                {subtitle}
-              </Box>
-            )}
-          </TvButton>
+            sx={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 1 }}>
+            <TvButton
+              onPress={() => onStart(preset.config)}
+              sx={{
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: 0.4,
+                py: 1.3,
+                px: 2.2,
+                textAlign: 'left',
+                bgcolor: 'background.paper'
+              }}>
+              <Box sx={{ fontSize: fs(3.4) }}>{title}</Box>
+              {subtitle && (
+                <Box sx={{ fontSize: fs(2.6), fontWeight: 400, color: 'text.secondary' }}>
+                  {subtitle}
+                </Box>
+              )}
+            </TvButton>
+            <TvButton
+              tone='ghost'
+              label={t('presets.delete', { name: title })}
+              onPress={() => onDelete(preset)}
+              sx={{ px: 1.6 }}>
+              <DeleteTwoTone sx={iconSize(3.6)} />
+            </TvButton>
+          </Box>
         )
       })}
     </Box>
+  )
+}
+
+/** Asks before deleting: a preset is gone for good. */
+function DeleteOverlay({
+  title,
+  onConfirm,
+  onClose
+}: {
+  title: string
+  onConfirm: () => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const button = { height: u(7), fontSize: fs(2.8) }
+  return (
+    <Overlay
+      title={t('presets.deleteTitle')}
+      defaultFocus='delete-cancel'
+      onBack={onClose}
+      backLabel={t('presets.cancel')}
+      width={70}>
+      <Box sx={{ fontSize: fs(3.2), color: 'text.secondary' }}>{title}</Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.4, mt: 1 }}>
+        <TvButton
+          focusKey='delete-cancel'
+          onPress={onClose}
+          sx={button}>
+          <CloseTwoTone sx={iconSize(3)} />
+          {t('presets.cancel')}
+        </TvButton>
+        <TvButton
+          onPress={onConfirm}
+          sx={{ ...button, color: COLORS.danger }}>
+          <DeleteTwoTone sx={iconSize(3)} />
+          {t('presets.deleteConfirm')}
+        </TvButton>
+      </Box>
+    </Overlay>
   )
 }
 
@@ -127,7 +192,7 @@ interface SetupScreenProps {
   onChange: (config: TimerConfig) => void
   onStart: (config: TimerConfig) => void
   presets: Preset[]
-  onSavePreset: (preset: Preset, config: TimerConfig) => void
+  onPresetsChange: (presets: Preset[]) => void
   preferences: Preferences
   onPreferencesChange: (change: Partial<Preferences>) => void
 }
@@ -137,13 +202,14 @@ export function SetupScreen({
   onChange,
   onStart,
   presets,
-  onSavePreset,
+  onPresetsChange,
   preferences,
   onPreferencesChange
 }: SetupScreenProps) {
   const { t } = useTranslation()
   const localize = useLocalize()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [deleting, setDeleting] = useState<Preset | null>(null)
   const { ref, focusKey } = useFocusable({ focusKey: 'setup' })
 
   useEffect(() => {
@@ -176,15 +242,25 @@ export function SetupScreen({
     />
   )
 
-  const savePreset = (preset: Preset) => {
-    const twin = presets.find((p) => sameSession(p.config, config))
+  const titleOf = (preset: Preset) => describePreset(preset, t, localize).title
+
+  const savePreset = () => {
+    const twin = findTwin(presets, config)
     if (twin) {
-      toast(t('setup.presetExists', { name: describePreset(twin, t, localize).title }))
+      toast(t('presets.exists', { name: titleOf(twin) }))
       return
     }
-    onSavePreset(preset, config)
-    const { title } = describePreset({ id: preset.id, config }, t, localize)
-    toast(t('setup.presetSaved', { name: title }))
+    const preset = { id: `preset-${Date.now()}`, config }
+    onPresetsChange([...presets, preset])
+    toast(t('presets.saved', { name: titleOf(preset) }))
+  }
+
+  const deletePreset = (preset: Preset) => {
+    onPresetsChange(presets.filter((p) => p.id !== preset.id))
+    setDeleting(null)
+    toast(t('presets.deleted', { name: titleOf(preset) }))
+    // The focused button is gone with the preset.
+    window.setTimeout(() => void setFocus(START_KEY))
   }
 
   return (
@@ -230,7 +306,7 @@ export function SetupScreen({
           <PresetList
             presets={presets}
             onStart={onStart}
-            onSave={savePreset}
+            onDelete={setDeleting}
           />
 
           <Box sx={{ display: 'grid', alignContent: 'start', gap: 1.8 }}>
@@ -305,14 +381,23 @@ export function SetupScreen({
               />
             </Box>
 
-            <TvButton
-              tone='primary'
-              focusKey={START_KEY}
-              onPress={() => onStart(config)}
-              sx={{ height: u(9), fontSize: u(4), gap: 1.8 }}>
-              <PlayArrowTwoTone sx={iconSize(5)} />
-              {t('setup.start')}
-            </TvButton>
+            <Box sx={{ display: 'grid', gridTemplateColumns: `1fr ${u(10)}`, gap: 1.8 }}>
+              <TvButton
+                tone='primary'
+                focusKey={START_KEY}
+                onPress={() => onStart(config)}
+                sx={{ height: u(8.4), fontSize: fs(4), gap: 1.8 }}>
+                <PlayArrowTwoTone sx={iconSize(5)} />
+                {t('setup.start')}
+              </TvButton>
+              <TvButton
+                focusKey={SAVE_KEY}
+                label={t('presets.save')}
+                onPress={savePreset}
+                sx={{ height: u(8.4) }}>
+                <SaveTwoTone sx={iconSize(4.6)} />
+              </TvButton>
+            </Box>
           </Box>
         </Box>
 
@@ -320,13 +405,19 @@ export function SetupScreen({
           items={[
             [RemoteKey.arrows, t('setup.legend.move')],
             [t('keys.ok'), t('setup.legend.select')],
-            [t('keys.holdOk'), t('setup.legend.savePreset')],
             [RemoteKey.playPause, t('setup.legend.start')],
             [RemoteKey.menu, t('setup.legend.settings')]
           ]}
         />
       </Box>
 
+      {deleting && (
+        <DeleteOverlay
+          title={titleOf(deleting)}
+          onConfirm={() => deletePreset(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       {settingsOpen && (
         <SettingsOverlay
           preferences={preferences}

@@ -1,4 +1,5 @@
 import { sanitizeConfig, type TimerConfig } from './core/config'
+import { parsePresets, type Preset } from './core/presets'
 import { TEXT_SCALES, type TextScale, type ThemeMode } from './ui/theme'
 
 /** localStorage. Failures are ignored: the app works without storage. */
@@ -31,14 +32,14 @@ export function saveConfig(config: TimerConfig): void {
   write('config', config)
 }
 
-export function loadPresetOverrides(): Record<string, TimerConfig> {
-  const raw = read('presets')
-  if (typeof raw !== 'object' || raw === null) return {}
-  return Object.fromEntries(Object.entries(raw).map(([id, c]) => [id, sanitizeConfig(c)]))
+/** The user's preset list, or null until they first change it (the brand's presets apply). */
+export function loadPresets(): Preset[] | null {
+  const raw = read('presetList')
+  return Array.isArray(raw) ? (parsePresets(raw) ?? []) : null
 }
 
-export function savePresetOverrides(overrides: Record<string, TimerConfig>): void {
-  write('presets', overrides)
+export function savePresets(presets: Preset[]): void {
+  write('presetList', presets)
 }
 
 export function loadLanguage(): string | null {

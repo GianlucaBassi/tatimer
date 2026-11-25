@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Toaster } from 'sonner'
 import { brand } from './brand'
 import { DEFAULT_CONFIG, type TimerConfig } from './core/config'
-import { withOverrides, type Preset } from './core/presets'
+import type { Preset } from './core/presets'
 import { SetupScreen } from './screens/setup/setup-screen'
 import { TimerScreen } from './screens/timer/timer-screen'
 import * as settings from './storage'
@@ -15,7 +15,7 @@ const initialConfig = () => settings.loadConfig() ?? brand.presets[0]?.config ??
 
 export function App() {
   const [config, setConfig] = useState(initialConfig)
-  const [overrides, setOverrides] = useState(settings.loadPresetOverrides)
+  const [presets, setPresets] = useState(() => settings.loadPresets() ?? brand.presets)
   const [preferences, setPreferences] = useState(settings.loadPreferences)
   const { themeMode, textScale } = preferences
   const theme = useMemo(
@@ -32,10 +32,9 @@ export function App() {
     setSession({ config: c, key: Date.now() })
   }
 
-  const savePreset = (preset: Preset, c: TimerConfig) => {
-    const next = { ...overrides, [preset.id]: c }
-    setOverrides(next)
-    settings.savePresetOverrides(next)
+  const changePresets = (next: Preset[]) => {
+    setPresets(next)
+    settings.savePresets(next)
   }
 
   const changePreferences = (change: Partial<settings.Preferences>) => {
@@ -61,8 +60,8 @@ export function App() {
             config={config}
             onChange={setConfig}
             onStart={start}
-            presets={withOverrides(brand.presets, overrides)}
-            onSavePreset={savePreset}
+            presets={presets}
+            onPresetsChange={changePresets}
             preferences={preferences}
             onPreferencesChange={changePreferences}
           />

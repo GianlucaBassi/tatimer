@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { adjustConfig, DEFAULT_CONFIG, sameSession, sanitizeConfig } from './config'
-import { parsePresets, withOverrides } from './presets'
+import { findTwin, parsePresets } from './presets'
 
 describe('config', () => {
   it('stays within limits', () => {
@@ -59,14 +59,12 @@ describe('brand presets', () => {
     expect(presets?.[1]).toMatchObject({ id: 'preset-1', name: undefined })
   })
 
-  it('applies saved preset versions, dropping their names', () => {
+  it('finds the preset that already runs a session', () => {
     const presets = parsePresets([
-      { id: 'a', name: 'A', config: {} },
-      { id: 'b', name: 'B', config: {} }
+      { id: 'a', config: { workSec: 240 } },
+      { id: 'b', config: { workSec: 300 } }
     ])!
-    const saved = { ...DEFAULT_CONFIG, workSec: 120 }
-    const [a, b] = withOverrides(presets, { a: saved })
-    expect(a).toEqual({ id: 'a', config: saved })
-    expect(b.name).toBe('B')
+    expect(findTwin(presets, { ...DEFAULT_CONFIG, workSec: 300 })?.id).toBe('b')
+    expect(findTwin(presets, { ...DEFAULT_CONFIG, workSec: 120 })).toBeUndefined()
   })
 })

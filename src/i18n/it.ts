@@ -18,8 +18,7 @@ export const it = {
     endless: 'senza fine'
   },
   keys: {
-    ok: 'OK',
-    holdOk: 'Tieni premuto OK'
+    ok: 'OK'
   },
   steps: {
     minus1m: '−1m',
@@ -37,7 +36,15 @@ export const it = {
   },
   presets: {
     title: 'Preset',
-    openMat: 'Open mat'
+    openMat: 'Open mat',
+    save: 'Salva configurazione',
+    saved: 'Preset «{{name}}» salvato',
+    exists: 'Queste impostazioni sono già nel preset «{{name}}»',
+    delete: 'Elimina il preset «{{name}}»',
+    deleteTitle: 'Eliminare il preset?',
+    deleteConfirm: 'Elimina',
+    deleted: 'Preset «{{name}}» eliminato',
+    cancel: 'Annulla'
   },
   setup: {
     modeRounds: 'Round',
@@ -49,12 +56,9 @@ export const it = {
     unlimited: 'Round a oltranza',
     start: 'Avvia',
     soundOff: 'Suoni disattivati',
-    presetSaved: 'Preset «{{name}}» aggiornato',
-    presetExists: 'Queste impostazioni sono già nel preset «{{name}}»',
     legend: {
       move: 'Naviga',
       select: 'Seleziona',
-      savePreset: 'Salva le impostazioni attuali nel preset',
       start: 'Avvia',
       settings: 'Impostazioni'
     }

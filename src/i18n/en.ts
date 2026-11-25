@@ -20,8 +20,7 @@ export const en: Messages = {
     endless: 'endless'
   },
   keys: {
-    ok: 'OK',
-    holdOk: 'Hold OK'
+    ok: 'OK'
   },
   steps: {
     minus1m: '−1m',
@@ -39,7 +38,15 @@ export const en: Messages = {
   },
   presets: {
     title: 'Presets',
-    openMat: 'Open mat'
+    openMat: 'Open mat',
+    save: 'Save settings',
+    saved: 'Preset “{{name}}” saved',
+    exists: 'These settings are already in preset “{{name}}”',
+    delete: 'Delete preset “{{name}}”',
+    deleteTitle: 'Delete this preset?',
+    deleteConfirm: 'Delete',
+    deleted: 'Preset “{{name}}” deleted',
+    cancel: 'Cancel'
   },
   setup: {
     modeRounds: 'Rounds',
@@ -51,12 +58,9 @@ export const en: Messages = {
     unlimited: 'Unlimited rounds',
     start: 'Start',
     soundOff: 'Sound off',
-    presetSaved: 'Preset “{{name}}” updated',
-    presetExists: 'These settings are already in preset “{{name}}”',
     legend: {
       move: 'Navigate',
       select: 'Select',
-      savePreset: 'Save the current settings to this preset',
       start: 'Start',
       settings: 'Settings'
     }

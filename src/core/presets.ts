@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, sanitizeConfig, type TimerConfig } from './config'
+import { DEFAULT_CONFIG, sameSession, sanitizeConfig, type TimerConfig } from './config'
 
 /**
  * Text shown in the UI that does not live in the app code:
@@ -75,10 +75,6 @@ export function parsePresets(raw: unknown): Preset[] | null {
   return presets.length > 0 ? presets : null
 }
 
-/**
- * Applies the user's saved versions (long OK press) to the presets. A saved preset drops its
- * name, so its title always describes its new values.
- */
-export function withOverrides(presets: Preset[], overrides: Record<string, TimerConfig>): Preset[] {
-  return presets.map((p) => (overrides[p.id] ? { id: p.id, config: overrides[p.id] } : p))
-}
+/** The preset that already runs this session, if any: presets never repeat one. */
+export const findTwin = (presets: Preset[], config: TimerConfig) =>
+  presets.find((p) => sameSession(p.config, config))
