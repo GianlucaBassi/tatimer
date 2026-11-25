@@ -9,15 +9,15 @@ import { SetupScreen } from './screens/setup/setup-screen'
 import { TimerScreen } from './screens/timer/timer-screen'
 import * as settings from './storage'
 import { Stage } from './ui/layout'
-import { COLORS, createTvTheme, u, type ThemeMode } from './ui/theme'
+import { COLORS, createTvTheme, u } from './ui/theme'
 
 const initialConfig = () => settings.loadConfig() ?? brand.presets[0]?.config ?? DEFAULT_CONFIG
 
 export function App() {
   const [config, setConfig] = useState(initialConfig)
   const [overrides, setOverrides] = useState(settings.loadPresetOverrides)
-  const [soundOn, setSoundOn] = useState(settings.loadSoundEnabled)
-  const [themeMode, setThemeMode] = useState(settings.loadThemeMode)
+  const [preferences, setPreferences] = useState(settings.loadPreferences)
+  const { themeMode } = preferences
   const theme = useMemo(() => createTvTheme(brand.primaryColor, themeMode), [themeMode])
   // A new key remounts the timer screen, so "start again" gets a fresh session.
   const [session, setSession] = useState<{ config: TimerConfig; key: number } | null>(null)
@@ -35,14 +35,10 @@ export function App() {
     settings.savePresetOverrides(next)
   }
 
-  const changeSound = (on: boolean) => {
-    setSoundOn(on)
-    settings.saveSoundEnabled(on)
-  }
-
-  const changeThemeMode = (mode: ThemeMode) => {
-    setThemeMode(mode)
-    settings.saveThemeMode(mode)
+  const changePreferences = (change: Partial<settings.Preferences>) => {
+    const next = { ...preferences, ...change }
+    setPreferences(next)
+    settings.savePreferences(next)
   }
 
   return (
@@ -53,7 +49,7 @@ export function App() {
           <TimerScreen
             key={session.key}
             config={session.config}
-            soundOn={soundOn}
+            preferences={preferences}
             onExit={() => setSession(null)}
             onRestart={() => start(session.config)}
           />
@@ -64,10 +60,8 @@ export function App() {
             onStart={start}
             presets={withOverrides(brand.presets, overrides)}
             onSavePreset={savePreset}
-            soundOn={soundOn}
-            onSoundChange={changeSound}
-            themeMode={themeMode}
-            onThemeModeChange={changeThemeMode}
+            preferences={preferences}
+            onPreferencesChange={changePreferences}
           />
         )}
       </Stage>

@@ -11,6 +11,7 @@ import { isCountUp, type TimerView } from '../../core/engine'
 import { formatClock } from '../../core/format'
 import { useRemote } from '../../remote'
 import { BrandLogo, Clock, KeyLegend, RemoteKey } from '../../ui/layout'
+import type { Preferences } from '../../storage'
 import { TimerDial } from '../../ui/timer-dial'
 import {
   COLORS,
@@ -81,14 +82,14 @@ const showToast = (text: string) => toast(text, { id: 'adjust', duration: 1500 }
 
 interface TimerScreenProps {
   config: TimerConfig
-  soundOn: boolean
+  preferences: Preferences
   onExit: () => void
   onRestart: () => void
 }
 
-export function TimerScreen({ config, soundOn, onExit, onRestart }: TimerScreenProps) {
+export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScreenProps) {
   const { t } = useTranslation()
-  const { view, act } = useTimer(config, soundOn)
+  const { view, act } = useTimer(config, preferences.soundOn)
   const [menuOpen, setMenuOpen] = useState(false)
   const [legendVisible, showLegend] = useTimedFlag(LEGEND_MS, true)
   const [exitArmed, armExit] = useTimedFlag(EXIT_CONFIRM_MS)

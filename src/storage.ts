@@ -50,18 +50,17 @@ export function saveLanguage(lang: string): void {
   write('language', lang)
 }
 
-export function loadSoundEnabled(): boolean {
-  return read('sound') !== false
+export interface Preferences {
+  soundOn: boolean
+  themeMode: ThemeMode
 }
 
-export function saveSoundEnabled(enabled: boolean): void {
-  write('sound', enabled)
+export function loadPreferences(): Preferences {
+  const raw = read('preferences')
+  const p = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Preferences>
+  return { soundOn: p.soundOn !== false, themeMode: p.themeMode === 'light' ? 'light' : 'dark' }
 }
 
-export function loadThemeMode(): ThemeMode {
-  return read('theme') === 'light' ? 'light' : 'dark'
-}
-
-export function saveThemeMode(mode: ThemeMode): void {
-  write('theme', mode)
+export function savePreferences(preferences: Preferences): void {
+  write('preferences', preferences)
 }

@@ -13,7 +13,8 @@ import type { Preset } from '../../core/presets'
 import { describePreset, useLocalize } from '../../i18n'
 import { useRemote } from '../../remote'
 import { BrandLogo, Clock, KeyLegend, RemoteKey } from '../../ui/layout'
-import { iconSize, PORTRAIT, u, type ThemeMode } from '../../ui/theme'
+import type { Preferences } from '../../storage'
+import { iconSize, PORTRAIT, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 import { SettingsOverlay } from './settings-overlay'
 
@@ -127,10 +128,8 @@ interface SetupScreenProps {
   onStart: (config: TimerConfig) => void
   presets: Preset[]
   onSavePreset: (preset: Preset, config: TimerConfig) => void
-  soundOn: boolean
-  onSoundChange: (on: boolean) => void
-  themeMode: ThemeMode
-  onThemeModeChange: (mode: ThemeMode) => void
+  preferences: Preferences
+  onPreferencesChange: (change: Partial<Preferences>) => void
 }
 
 export function SetupScreen({
@@ -139,10 +138,8 @@ export function SetupScreen({
   onStart,
   presets,
   onSavePreset,
-  soundOn,
-  onSoundChange,
-  themeMode,
-  onThemeModeChange
+  preferences,
+  onPreferencesChange
 }: SetupScreenProps) {
   const { t } = useTranslation()
   const localize = useLocalize()
@@ -203,7 +200,7 @@ export function SetupScreen({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: u(9) }}>
           <BrandLogo height={8} />
           <Box sx={{ flex: 1 }} />
-          {!soundOn && (
+          {!preferences.soundOn && (
             <VolumeOffTwoTone
               aria-label={t('setup.soundOff')}
               sx={{ ...iconSize(4), color: 'text.secondary' }}
@@ -335,10 +332,8 @@ export function SetupScreen({
 
       {settingsOpen && (
         <SettingsOverlay
-          soundOn={soundOn}
-          onSoundChange={onSoundChange}
-          themeMode={themeMode}
-          onThemeModeChange={onThemeModeChange}
+          preferences={preferences}
+          onChange={onPreferencesChange}
           onClose={() => setSettingsOpen(false)}
         />
       )}

@@ -10,7 +10,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGS, RESOURCES } from '../../i18n'
 import { Overlay } from '../../ui/overlay'
-import { iconSize, u, type ThemeMode } from '../../ui/theme'
+import type { Preferences } from '../../storage'
+import { iconSize, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 
 const button = { height: u(7), fontSize: u(2.8) }
@@ -38,23 +39,16 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
 }
 
 interface SettingsOverlayProps {
-  soundOn: boolean
-  onSoundChange: (on: boolean) => void
-  themeMode: ThemeMode
-  onThemeModeChange: (mode: ThemeMode) => void
+  preferences: Preferences
+  onChange: (change: Partial<Preferences>) => void
   onClose: () => void
 }
 
 const THEME_ICONS = { dark: DarkModeTwoTone, light: LightModeTwoTone }
 
-export function SettingsOverlay({
-  soundOn,
-  onSoundChange,
-  themeMode,
-  onThemeModeChange,
-  onClose
-}: SettingsOverlayProps) {
+export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOverlayProps) {
   const { t, i18n } = useTranslation()
+  const { soundOn, themeMode } = preferences
   return (
     <Overlay
       title={t('settings.title')}
@@ -67,7 +61,7 @@ export function SettingsOverlay({
         <TvButton
           tone='ghost'
           selected={soundOn}
-          onPress={() => onSoundChange(true)}
+          onPress={() => onChange({ soundOn: true })}
           sx={button}>
           <VolumeUpTwoTone sx={buttonIcon} />
           {t('settings.on')}
@@ -75,7 +69,7 @@ export function SettingsOverlay({
         <TvButton
           tone='ghost'
           selected={!soundOn}
-          onPress={() => onSoundChange(false)}
+          onPress={() => onChange({ soundOn: false })}
           sx={button}>
           <VolumeOffTwoTone sx={buttonIcon} />
           {t('settings.off')}
@@ -91,7 +85,7 @@ export function SettingsOverlay({
               key={mode}
               tone='ghost'
               selected={themeMode === mode}
-              onPress={() => onThemeModeChange(mode)}
+              onPress={() => onChange({ themeMode: mode })}
               sx={button}>
               <Icon sx={buttonIcon} />
               {t(`settings.${mode}`)}
