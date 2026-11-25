@@ -77,7 +77,6 @@ export const en: Messages = {
     next: {
       round: 'then round {{round}}',
       rest: 'then {{time}} rest',
-      prep: 'then get ready',
       golden: 'then golden score',
       lastRound: 'last round'
     },

@@ -51,18 +51,6 @@ describe('time flow', () => {
     expect(v.seconds).toBe(59)
   })
 
-  it('gets ready again between a rest and the next round', () => {
-    let s = createSession(cfg({ prepSec: 10, workSec: 60, restSec: 30, rounds: 2 }), 0)
-    s = act(s, { type: 'tick' }, 70_000)
-    expect(s).toMatchObject({ phase: 'rest', round: 1 })
-    expect(at(s, 70_000).next).toEqual({ kind: 'prep' })
-    s = act(s, { type: 'tick' }, 100_000)
-    expect(s).toMatchObject({ phase: 'prep', round: 2 })
-    expect(at(s, 100_000).next).toEqual({ kind: 'round', round: 2 })
-    s = act(s, { type: 'tick' }, 110_000)
-    expect(s).toMatchObject({ phase: 'work', round: 2, completedRounds: 1 })
-  })
-
   it('runs a full session: round, rest, round, done', () => {
     let s = createSession(cfg({ workSec: 60, restSec: 30, rounds: 2 }), 0)
     s = act(s, { type: 'tick' }, 60_000)
@@ -289,17 +277,17 @@ describe('sounds', () => {
     expect(deriveEvents(null, view('work', 300))).toEqual(['roundStart'])
   })
 
-  it('beeps each of the last 10 seconds of get-ready, rounds and rests', () => {
+  it('beeps each of the last 5 seconds of get-ready, rounds and rests', () => {
     for (const phase of ['prep', 'work', 'rest'] as const) {
-      expect(deriveEvents(view(phase, 11), view(phase, 10))).toEqual(['countdown'])
+      expect(deriveEvents(view(phase, 6), view(phase, 5))).toEqual(['countdown'])
       expect(deriveEvents(view(phase, 2), view(phase, 1))).toEqual(['countdown'])
-      expect(deriveEvents(view(phase, 12), view(phase, 11))).toEqual([])
+      expect(deriveEvents(view(phase, 7), view(phase, 6))).toEqual([])
     }
   })
 
-  it('a get-ready of 10 seconds or less beeps from its first second', () => {
-    expect(deriveEvents(null, view('prep', 10))).toEqual(['countdown'])
-    expect(deriveEvents(null, view('prep', 15))).toEqual([])
+  it('a get-ready of 5 seconds or less beeps from its first second', () => {
+    expect(deriveEvents(null, view('prep', 5))).toEqual(['countdown'])
+    expect(deriveEvents(null, view('prep', 10))).toEqual([])
   })
 
   it('no sound when adding time or while paused', () => {
@@ -354,10 +342,11 @@ describe('sound timing', () => {
   it('tells the sounds of an upcoming instant', () => {
     const s = createSession(cfg({ workSec: 60, restSec: 10, rounds: 2 }), 0)
     expect(eventsAt(s, 30_000)).toEqual([])
-    expect(eventsAt(s, 50_000)).toEqual(['countdown'])
-    expect(eventsAt(s, 49_000)).toEqual([])
+    expect(eventsAt(s, 55_000)).toEqual(['countdown'])
+    expect(eventsAt(s, 54_000)).toEqual([])
     expect(eventsAt(s, 60_000)).toEqual(['roundEnd'])
-    expect(eventsAt(s, 61_000)).toEqual(['countdown'])
+    expect(eventsAt(s, 61_000)).toEqual([])
+    expect(eventsAt(s, 65_000)).toEqual(['countdown'])
     expect(eventsAt(s, 70_000)).toEqual(['roundStart'])
   })
 })

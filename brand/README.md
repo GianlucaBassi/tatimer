@@ -72,7 +72,7 @@ generated automatically.
 ## Sounds
 
 Without recordings the app synthesizes its sounds: a boxing bell when a round
-starts, a gong when it ends and a short beep on each of the last 10 seconds of
+starts, a gong when it ends and a short beep on each of the last 5 seconds of
 get-ready, rounds and rests. `sounds` replaces the bell and the gong with audio
 files (WAV or MP3, paths relative to this folder); a missing one stays
 synthesized.
