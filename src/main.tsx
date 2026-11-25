@@ -1,5 +1,5 @@
-import '@fontsource/roboto/400.css'
-import '@fontsource/roboto/500.css'
+import '@fontsource/atkinson-hyperlegible-next/400.css'
+import '@fontsource/atkinson-hyperlegible-next/700.css'
 import { init as initSpatialNavigation } from '@noriginmedia/norigin-spatial-navigation'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

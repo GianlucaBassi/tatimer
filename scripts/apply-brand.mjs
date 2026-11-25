@@ -30,7 +30,7 @@ const brandPath = (file) => (file ? path.join(brandDir, file) : null)
 function textImage(text, width, height, fontSize) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
-      font-family="Roboto, Helvetica, Arial, sans-serif" font-weight="500" font-size="${fontSize}" fill="#ffffff">${escapeXml(text)}</text>
+      font-family="Helvetica, Arial, sans-serif" font-weight="500" font-size="${fontSize}" fill="#ffffff">${escapeXml(text)}</text>
   </svg>`
   return sharp(Buffer.from(svg)).png().toBuffer()
 }

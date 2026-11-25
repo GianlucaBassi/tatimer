@@ -59,7 +59,7 @@ export function BrandLogo({ height }: { height: number }) {
     )
   }
   return (
-    <Box sx={{ fontSize: u(height * 0.45), fontWeight: 500, lineHeight: u(height) }}>
+    <Box sx={{ fontSize: u(height * 0.45), fontWeight: 700, lineHeight: u(height) }}>
       {brand.gymName}
     </Box>
   )

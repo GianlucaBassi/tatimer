@@ -116,7 +116,7 @@ export function createTvTheme(primary: string, mode: ThemeMode) {
       background: { default: colors.bg, paper: colors.surface },
       text: { primary: colors.text, secondary: colors.muted }
     },
-    typography: { fontFamily: 'Roboto, system-ui, sans-serif' },
+    typography: { fontFamily: '"Atkinson Hyperlegible Next", system-ui, sans-serif' },
     components: {
       // TvButton is the only ButtonBase in the app: its look lives here.
       MuiButtonBase: {
@@ -129,7 +129,7 @@ export function createTvTheme(primary: string, mode: ThemeMode) {
             color: COLORS.text,
             backgroundColor: COLORS.surfaceHi,
             fontFamily: 'inherit',
-            fontWeight: 500,
+            fontWeight: 700,
             transition: 'transform 90ms ease-out, background-color 90ms',
             '&[data-tone="ghost"]': { backgroundColor: 'transparent', color: COLORS.muted },
             // `data-focused` comes from the navigation library: focus shows even without window focus.

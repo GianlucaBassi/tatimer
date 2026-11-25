@@ -97,7 +97,7 @@ export function MenuOverlay({ view, act, onClose, onExit }: MenuOverlayProps) {
           </TvButton>
           <Box sx={{ minWidth: u(25) }}>
             <Box sx={{ fontSize: u(2.2), color: 'text.secondary' }}>{t('menu.nextRest')}</Box>
-            <Box sx={{ fontSize: u(4.4), fontWeight: 500 }}>{formatClock(view.restSec)}</Box>
+            <Box sx={{ fontSize: u(4.4), fontWeight: 700 }}>{formatClock(view.restSec)}</Box>
           </Box>
           <TvButton
             repeat

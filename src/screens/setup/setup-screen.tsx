@@ -49,7 +49,7 @@ function StepperCard({
         borderRadius: u(1.4),
         opacity: disabled ? 0.4 : 1
       }}>
-      <Box sx={{ fontSize: u(6), fontWeight: 500, lineHeight: 1.05 }}>{value}</Box>
+      <Box sx={{ fontSize: u(6), fontWeight: 700, lineHeight: 1.05 }}>{value}</Box>
       <Box sx={{ fontSize: u(2.3), color: 'text.secondary' }}>{label}</Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${steps.length}, 1fr)`, gap: 1.2 }}>
         {steps.map((step) => (

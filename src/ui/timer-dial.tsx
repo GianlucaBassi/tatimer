@@ -63,7 +63,7 @@ export function TimerDial({
           y='60'
           textAnchor='middle'
           fontSize='15'
-          fontWeight='500'
+          fontWeight='700'
           fill={COLORS.text}
           letterSpacing='1'>
           {roundLabel}
@@ -74,7 +74,7 @@ export function TimerDial({
         y='119'
         textAnchor='middle'
         fontSize={time.length > 5 ? 40 : 54}
-        fontWeight='500'
+        fontWeight='700'
         fill={COLORS.text}
         opacity={paused ? 0.6 : 1}
         className={blinkClass}>
@@ -85,7 +85,7 @@ export function TimerDial({
         y='143'
         textAnchor='middle'
         fontSize='12'
-        fontWeight='500'
+        fontWeight='700'
         letterSpacing='2'
         fill={paused ? COLORS.text : color}
         style={{ filter: COLORS.phaseTextFilter }}
