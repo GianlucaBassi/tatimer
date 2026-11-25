@@ -94,7 +94,7 @@ console.log('✔ Icons and splash screens')
 // 3. Fire TV banner: 320×180 in drawable-xhdpi, logo centered on the app background.
 const logoFile = brandPath(brand.logo?.darkBg)
 const content = logoFile
-  ? await sharp(logoFile).resize(280, 130, { fit: 'inside' }).png().toBuffer()
+  ? await sharp(logoFile).resize(296, 156, { fit: 'inside' }).png().toBuffer()
   : await textImage(appName, 300, 130, 34)
 const bannerDir = path.join(res, 'drawable-xhdpi')
 fs.mkdirSync(bannerDir, { recursive: true })

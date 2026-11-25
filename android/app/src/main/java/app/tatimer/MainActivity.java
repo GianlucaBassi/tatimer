@@ -16,8 +16,20 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
+     * Leaving the app (Home, another app) closes it: a timer left running in the
+     * background would keep ticking and sounding with nobody watching.
+     */
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) {
+            finish();
+        }
+    }
+
+    /**
      * The WebView does not reliably deliver media keys and Menu to JavaScript,
-     * so they are forwarded as `tvkey` events (see src/input/remote.ts).
+     * so they are forwarded as `tvkey` events (see src/remote.ts).
      * D-pad, OK and Back keep their default handling.
      */
     @Override
