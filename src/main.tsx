@@ -23,9 +23,6 @@ i18n.on('languageChanged', (next) => {
   saveLanguage(next)
 })
 
-// Touch screens get on-screen controls instead of the remote key legends (see TOUCH in theme.ts).
-if (navigator.maxTouchPoints > 0) document.documentElement.classList.add('touch')
-
 const favicon = document.createElement('link')
 favicon.rel = 'icon'
 favicon.href =

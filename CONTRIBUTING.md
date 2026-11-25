@@ -1,8 +1,8 @@
 # Contributing to Tatimer
 
 Round timer for combat-sport gyms, shown on a TV through a Fire TV Stick, driven
-by the remote (or by touch on phones), fully offline. React + TypeScript +
-Vite + MUI, packaged as an Android APK with Capacitor.
+by the remote, fully offline. React + TypeScript + Vite + MUI, packaged as an
+Android APK with Capacitor.
 
 - How branding works: `brand/README.md`.
 
@@ -33,8 +33,9 @@ Vite + MUI, packaged as an Android APK with Capacitor.
 - **Sizes use the stage unit**: `u(n)` (1% of the stage height) for sizes and
   fonts, plain numbers for spacing (`p: 2` = `u(2)` through theme spacing).
   Never `px`, `vh` or `vw`.
-- **Layout variants** use the `PORTRAIT` and `TOUCH` keys from the theme in
-  `sx`; touch screens get on-screen controls instead of key legends.
+- **Large landscape screens only**: everything lives on a 16:9 stage
+  (letterboxed elsewhere). No phone, portrait or touch layouts; every screen
+  shows its remote key legend.
 - **Timer logic stays pure** in `src/core/engine.ts`: time comes from the
   caller, elapsed time is computed from timestamps. Cover changes with tests in
   `src/core/*.test.ts`.

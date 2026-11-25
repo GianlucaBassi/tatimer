@@ -8,10 +8,6 @@ import type { TimerView } from '../core/engine'
 export const u = (n: number) => `calc(var(--u) * ${n})`
 export const iconSize = (n: number) => ({ fontSize: u(n) })
 
-/** Layout variants, usable as keys in `sx`. `touch` is set on <html> in main.tsx. */
-export const PORTRAIT = '@media (orientation: portrait)'
-export const TOUCH = '.touch &'
-
 export type ThemeMode = 'dark' | 'light'
 
 const PALETTES = {
@@ -145,8 +141,7 @@ export function createTvTheme(primary: string, mode: ThemeMode) {
               backgroundColor: primary,
               [FOCUSED]: { backgroundColor: primary, filter: 'brightness(1.18)' }
             },
-            '&.Mui-disabled': { opacity: 0.3 },
-            [TOUCH]: { [FOCUSED]: { outline: 'none', transform: 'none' } }
+            '&.Mui-disabled': { opacity: 0.3 }
           }
         }
       },
@@ -154,8 +149,7 @@ export function createTvTheme(primary: string, mode: ThemeMode) {
         styleOverrides: {
           ':root': {
             ...Object.fromEntries(Object.entries(colors).map(([name, c]) => [`--c-${name}`, c])),
-            '--u': 'min(1vh, 0.5625vw)',
-            [PORTRAIT]: { '--u': 'min(1.8vw, 1vh)' }
+            '--u': 'min(1vh, 0.5625vw)'
           },
           'html, body, #root': { height: '100%', overflow: 'hidden', background: COLORS.bg },
           body: { userSelect: 'none', fontVariantNumeric: 'tabular-nums' },

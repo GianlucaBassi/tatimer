@@ -1,8 +1,8 @@
 # Tatimer
 
 Training round timer for judo, BJJ and other combat sports, shown on a TV
-through a Fire TV Stick. Driven by the remote (or by touch on phones), works
-offline, dark and light theme.
+through a Fire TV Stick. Built for large landscape screens, driven by the
+remote, works offline, dark and light theme.
 
 The repository contains no gym branding: each installation adds its own name,
 logo, color and presets in `brand/`, following

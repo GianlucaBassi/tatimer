@@ -85,7 +85,8 @@ export const en: Messages = {
       skip: '−/+ 1 min',
       nextRest: 'Next rest ±30 s',
       menu: 'Menu',
-      exit: 'Exit (press twice)'
+      exit: 'Exit (press twice)',
+      toSetup: 'Back to setup'
     },
     completed: 'rounds completed',
     adjusted: {

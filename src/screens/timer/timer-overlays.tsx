@@ -51,7 +51,8 @@ export function MenuOverlay({ view, act, onClose, onExit }: MenuOverlayProps) {
     <Overlay
       title={t('menu.title')}
       defaultFocus='menu-close'
-      onBack={onClose}>
+      onBack={onClose}
+      backLabel={t('menu.close')}>
       <TvButton
         focusKey='menu-close'
         onPress={onClose}
@@ -152,6 +153,7 @@ export function TimeUpOverlay({ view, act, onExit }: TimeUpOverlayProps) {
       title={t('timeUp.title')}
       defaultFocus='time-up-golden'
       onBack={onExit}
+      backLabel={t('timer.legend.toSetup')}
       onKey={(e) => {
         if (e.key !== 'playPause') return false
         startGolden()
@@ -198,6 +200,7 @@ export function DoneOverlay({ view, act, onRestart, onExit }: DoneOverlayProps) 
       }
       defaultFocus='done-restart'
       onBack={onExit}
+      backLabel={t('timer.legend.toSetup')}
       onKey={(e) => {
         if (e.key !== 'playPause') return false
         onRestart()

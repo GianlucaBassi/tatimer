@@ -14,7 +14,7 @@ import { describePreset, useLocalize } from '../../i18n'
 import { useRemote } from '../../remote'
 import { BrandLogo, Clock, KeyLegend, RemoteKey } from '../../ui/layout'
 import type { Preferences } from '../../storage'
-import { iconSize, PORTRAIT, u } from '../../ui/theme'
+import { iconSize, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 import { SettingsOverlay } from './settings-overlay'
 
@@ -194,11 +194,10 @@ export function SetupScreen({
           gap: 2.5,
           pt: 4.5,
           px: 7,
-          pb: 3,
-          [PORTRAIT]: { px: 3 }
+          pb: 3
         }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: u(9) }}>
-          <BrandLogo height={8} />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: u(12) }}>
+          <BrandLogo height={12} />
           <Box sx={{ flex: 1 }} />
           {!preferences.soundOn && (
             <VolumeOffTwoTone
@@ -221,13 +220,7 @@ export function SetupScreen({
             display: 'grid',
             gridTemplateColumns: `${u(42)} 1fr`,
             gap: 5.3,
-            minHeight: 0,
-            [PORTRAIT]: {
-              gridTemplateColumns: '1fr',
-              alignContent: 'start',
-              overflowY: 'auto',
-              scrollbarWidth: 'none'
-            }
+            minHeight: 0
           }}>
           <PresetList
             presets={presets}
@@ -235,7 +228,7 @@ export function SetupScreen({
             onSave={savePreset}
           />
 
-          <Box sx={{ display: 'grid', alignContent: 'start', gap: 2.2, [PORTRAIT]: { order: -1 } }}>
+          <Box sx={{ display: 'grid', alignContent: 'start', gap: 2.2 }}>
             <Box
               sx={{
                 display: 'grid',
@@ -266,8 +259,7 @@ export function SetupScreen({
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 rowGap: 2.2,
-                columnGap: 2.5,
-                [PORTRAIT]: { gridTemplateColumns: '1fr' }
+                columnGap: 2.5
               }}>
               <StepperCard
                 label={t('setup.work')}

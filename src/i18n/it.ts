@@ -83,7 +83,8 @@ export const it = {
       skip: '−/+ 1 min',
       nextRest: 'Prossimo riposo ±30 s',
       menu: 'Menu',
-      exit: 'Esci (premi due volte)'
+      exit: 'Esci (premi due volte)',
+      toSetup: 'Torna alla configurazione'
     },
     completed: 'round completati',
     adjusted: {

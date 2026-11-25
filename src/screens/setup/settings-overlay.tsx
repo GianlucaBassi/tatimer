@@ -54,6 +54,7 @@ export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOver
       title={t('settings.title')}
       defaultFocus='settings-close'
       onBack={onClose}
+      backLabel={t('settings.close')}
       width={92}>
       <Row
         icon={<VolumeUpTwoTone sx={iconSize(3.4)} />}

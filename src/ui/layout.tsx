@@ -1,4 +1,3 @@
-import ArrowBackTwoTone from '@mui/icons-material/ArrowBackTwoTone'
 import FastForwardTwoTone from '@mui/icons-material/FastForwardTwoTone'
 import FastRewindTwoTone from '@mui/icons-material/FastRewindTwoTone'
 import KeyboardArrowLeftTwoTone from '@mui/icons-material/KeyboardArrowLeftTwoTone'
@@ -7,13 +6,14 @@ import MenuTwoTone from '@mui/icons-material/MenuTwoTone'
 import OpenWithTwoTone from '@mui/icons-material/OpenWithTwoTone'
 import PauseTwoTone from '@mui/icons-material/PauseTwoTone'
 import PlayArrowTwoTone from '@mui/icons-material/PlayArrowTwoTone'
+import UndoTwoTone from '@mui/icons-material/UndoTwoTone'
 import UnfoldMoreTwoTone from '@mui/icons-material/UnfoldMoreTwoTone'
 import Box from '@mui/material/Box'
 import { useTheme, type SxProps, type Theme } from '@mui/material/styles'
 import { useEffect, useState, type ReactNode } from 'react'
 import { brand } from '../brand'
 import { formatTimeOfDay } from '../core/format'
-import { COLORS, iconSize, PORTRAIT, TOUCH, u } from './theme'
+import { COLORS, iconSize, u } from './theme'
 
 /**
  * 16:9 stage, letterboxed on landscape screens and full screen in portrait. The transform
@@ -36,8 +36,7 @@ export function Stage({ children }: { children: ReactNode }) {
           height: u(100),
           overflow: 'hidden',
           bgcolor: 'background.default',
-          transform: 'translateZ(0)',
-          [PORTRAIT]: { width: '100%', height: '100%' }
+          transform: 'translateZ(0)'
         }}>
         {children}
       </Box>
@@ -74,10 +73,13 @@ export function Clock({ size }: { size: number }) {
     return () => window.clearInterval(id)
   }, [])
 
-  return <Box sx={{ fontSize: u(size), fontWeight: 500, lineHeight: 1 }}>{time}</Box>
+  return <Box sx={{ fontSize: u(size), fontWeight: 700, lineHeight: 1 }}>{time}</Box>
 }
 
-const keyIcon = iconSize(2.4)
+const keyIcon = iconSize(3.2)
+
+/** Where screens and overlays show their key legend. */
+export const LEGEND_POSITION = { position: 'absolute', left: 0, right: 0, bottom: u(2.5) } as const
 
 /** Remote keys drawn as icons, for the key legends. */
 export const RemoteKey = {
@@ -102,10 +104,11 @@ export const RemoteKey = {
     </>
   ),
   menu: <MenuTwoTone sx={keyIcon} />,
-  back: <ArrowBackTwoTone sx={keyIcon} />
+  // Same curved arrow as the Back key on the Fire TV remote.
+  back: <UndoTwoTone sx={keyIcon} />
 }
 
-/** Remote keys and what they do. Hidden on touch screens, which have no remote. */
+/** Remote keys and what they do. */
 export function KeyLegend({
   items,
   sx
@@ -122,9 +125,8 @@ export function KeyLegend({
           justifyContent: 'center',
           rowGap: 0.8,
           columnGap: 4,
-          fontSize: u(2.1),
-          color: 'text.secondary',
-          [TOUCH]: { display: 'none' }
+          fontSize: u(2.9),
+          color: 'text.secondary'
         },
         ...(Array.isArray(sx) ? sx : [sx])
       ]}>
@@ -136,8 +138,8 @@ export function KeyLegend({
             sx={{
               display: 'inline-flex',
               alignItems: 'center',
-              minHeight: u(2.8),
-              px: 0.6,
+              minHeight: u(3.8),
+              px: 0.7,
               color: COLORS.key,
               border: `${u(0.15)} solid ${COLORS.dim}`,
               borderRadius: u(0.6)

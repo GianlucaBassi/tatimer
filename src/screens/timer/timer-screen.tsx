@@ -1,6 +1,3 @@
-import MenuTwoTone from '@mui/icons-material/MenuTwoTone'
-import PauseTwoTone from '@mui/icons-material/PauseTwoTone'
-import PlayArrowTwoTone from '@mui/icons-material/PlayArrowTwoTone'
 import Box from '@mui/material/Box'
 import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -10,29 +7,18 @@ import type { TimerConfig } from '../../core/config'
 import { isCountUp, type TimerView } from '../../core/engine'
 import { formatClock } from '../../core/format'
 import { useRemote } from '../../remote'
-import { BrandLogo, Clock, KeyLegend, RemoteKey } from '../../ui/layout'
 import type { Preferences } from '../../storage'
+import { BrandLogo, Clock, KeyLegend, LEGEND_POSITION, RemoteKey } from '../../ui/layout'
 import { TimerDial } from '../../ui/timer-dial'
-import {
-  COLORS,
-  iconSize,
-  isFinalSeconds,
-  phaseRgb,
-  PORTRAIT,
-  rgba,
-  TOUCH,
-  u
-} from '../../ui/theme'
-import { TvButton } from '../../ui/tv-button'
+import { COLORS, isFinalSeconds, phaseRgb, rgba, u } from '../../ui/theme'
 import { DoneOverlay, MenuOverlay, TimeUpOverlay } from './timer-overlays'
 import { useTimer } from './use-timer'
 
-const LEGEND_MS = 4000
 const EXIT_CONFIRM_MS = 3000
 
 /** A flag that switches itself off `ms` after the last `trigger()`. */
-function useTimedFlag(ms: number, startOn = false) {
-  const [on, setOn] = useState(startOn)
+function useTimedFlag(ms: number) {
+  const [on, setOn] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
   const trigger = useCallback(() => {
@@ -41,10 +27,7 @@ function useTimedFlag(ms: number, startOn = false) {
     timer.current = window.setTimeout(() => setOn(false), ms)
   }, [ms])
 
-  useEffect(() => {
-    if (startOn) timer.current = window.setTimeout(() => setOn(false), ms)
-    return () => window.clearTimeout(timer.current)
-  }, [ms, startOn])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   return [on, trigger] as const
 }
@@ -91,7 +74,6 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
   const { t } = useTranslation()
   const { view, act } = useTimer(config, preferences.soundOn)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [legendVisible, showLegend] = useTimedFlag(LEGEND_MS, true)
   const [exitArmed, armExit] = useTimedFlag(EXIT_CONFIRM_MS)
 
   // Quick adjustments touch only the current phase, or only the next rest.
@@ -122,7 +104,6 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
   }
 
   useRemote((e) => {
-    showLegend()
     if (e.repeat) return true
     switch (e.key) {
       case 'ok':
@@ -154,7 +135,6 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
 
   const color = phaseRgb(view)
   const tint = rgba(color, 0.09)
-  const touchButton = { flex: 1, maxWidth: u(18), height: u(9), fontSize: u(3.4) }
 
   return (
     <Box
@@ -163,10 +143,10 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
         inset: 0,
         background: `linear-gradient(${tint}, ${tint}), ${COLORS.bg}`
       }}>
-      <Box sx={{ position: 'absolute', top: u(4.5), left: u(7), [PORTRAIT]: { left: u(3) } }}>
-        <BrandLogo height={8} />
+      <Box sx={{ position: 'absolute', top: u(4.5), left: u(7) }}>
+        <BrandLogo height={12} />
       </Box>
-      <Box sx={{ position: 'absolute', top: u(3.5), right: u(7), [PORTRAIT]: { right: u(3) } }}>
+      <Box sx={{ position: 'absolute', top: u(3.5), right: u(7) }}>
         <Clock size={11} />
       </Box>
 
@@ -177,19 +157,10 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
             left: u(7),
             bottom: u(10),
             minWidth: u(20),
-            textAlign: 'center',
-            [PORTRAIT]: { left: u(3), bottom: u(13), minWidth: 0 }
+            textAlign: 'center'
           }}>
-          <Box
-            sx={{
-              fontSize: u(14),
-              fontWeight: 500,
-              lineHeight: 1,
-              [PORTRAIT]: { fontSize: u(9) }
-            }}>
-            {view.completedRounds}
-          </Box>
-          <Box sx={{ fontSize: u(2.8), letterSpacing: u(0.2), color: 'text.secondary' }}>
+          <Box sx={{ fontSize: u(14), fontWeight: 700, lineHeight: 1 }}>{view.completedRounds}</Box>
+          <Box sx={{ fontSize: u(4), letterSpacing: u(0.2), color: 'text.secondary' }}>
             {t('timer.completed')}
           </Box>
         </Box>
@@ -198,9 +169,7 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
       <Box
         sx={{
           position: 'absolute',
-          inset: `${u(7)} 0 ${u(6)}`,
-          [TOUCH]: { bottom: u(14) },
-          [PORTRAIT]: { top: u(16), bottom: u(22), left: u(3), right: u(3) }
+          inset: `${u(7)} 0 ${u(8)}`
         }}>
         <TimerDial
           {...dialLabels(view, t)}
@@ -226,52 +195,8 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
           [RemoteKey.menu, t('timer.legend.menu')],
           [RemoteKey.back, t('timer.legend.exit')]
         ]}
-        sx={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: u(2.5),
-          opacity: legendVisible || view.paused ? 1 : 0,
-          transition: 'opacity 400ms'
-        }}
+        sx={LEGEND_POSITION}
       />
-
-      {/* Touch screens have no remote: the same actions as on-screen buttons. */}
-      <Box
-        sx={{
-          display: 'none',
-          position: 'absolute',
-          left: u(3),
-          right: u(3),
-          bottom: u(3),
-          justifyContent: 'center',
-          gap: 1.5,
-          [TOUCH]: { display: 'flex' }
-        }}>
-        <TvButton
-          onPress={() => adjust(-30)}
-          sx={touchButton}>
-          {t('steps.minus30s')}
-        </TvButton>
-        <TvButton
-          tone='primary'
-          label={view.paused ? t('menu.resume') : t('menu.pause')}
-          onPress={togglePause}
-          sx={touchButton}>
-          {view.paused ? <PlayArrowTwoTone sx={iconSize(5)} /> : <PauseTwoTone sx={iconSize(5)} />}
-        </TvButton>
-        <TvButton
-          onPress={() => adjust(30)}
-          sx={touchButton}>
-          {t('steps.plus30s')}
-        </TvButton>
-        <TvButton
-          label={t('menu.title')}
-          onPress={() => setMenuOpen(true)}
-          sx={touchButton}>
-          <MenuTwoTone sx={iconSize(4.4)} />
-        </TvButton>
-      </Box>
 
       {exitArmed && (
         <Box
