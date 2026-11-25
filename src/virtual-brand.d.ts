@@ -6,5 +6,7 @@ declare module 'virtual:brand' {
     logoLightBg: string | null
     markDarkBg: string | null
     markLightBg: string | null
+    soundRoundStart: string | null
+    soundRoundEnd: string | null
   }
 }

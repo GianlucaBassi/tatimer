@@ -22,7 +22,8 @@ brand/
 ├── logo-dark-bg.png   # full logo for the dark theme
 ├── logo-light-bg.png  # full logo for the light theme
 ├── mark-dark-bg.png   # mark only (square), for the Android icon and splash
-└── mark-light-bg.png
+├── mark-light-bg.png
+└── sounds/            # optional recordings (see Sounds)
 ```
 
 ## brand.json
@@ -36,6 +37,7 @@ All fields are optional.
 | `logo`            | `{ "darkBg": "...", "lightBg": "..." }`: full logo for the dark and light theme |
 | `mark`            | `{ "darkBg": "...", "lightBg": "..." }`: square mark, for the Android icon      |
 | `defaultLanguage` | Initial language (`it` or `en`); users can change it in the settings            |
+| `sounds`          | `{ "roundStart", "roundEnd" }`: recorded sounds (see Sounds)                    |
 | `presets`         | The gym's own presets, replacing the built-in ones                              |
 
 When only one of `darkBg` and `lightBg` is given, it is used for both themes.
@@ -66,3 +68,23 @@ generated automatically.
 
 `config` fields: `mode` (`rounds` or `stopwatch`), `workSec`, `restSec`,
 `rounds`, `unlimitedRounds`, `prepSec`, `goldenScore`.
+
+## Sounds
+
+Without recordings the app synthesizes its sounds: a boxing bell when a round
+starts, a gong when it ends and a short beep on each of the last 10 seconds of
+get-ready, rounds and rests. `sounds` replaces the bell and the gong with audio
+files (WAV or MP3, paths relative to this folder); a missing one stays
+synthesized.
+
+```json
+"sounds": {
+  "roundStart": "sounds/opening-bell.wav",
+  "roundEnd": "sounds/gong.wav"
+}
+```
+
+Sounds play exactly when the digits change, so trim them first: no silence at
+the start, a few seconds long, with a short fade-out. Keep them in this
+git-ignored folder: free sound libraries (such as Pixabay) allow using sounds
+inside an app but not redistributing the files on their own.

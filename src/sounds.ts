@@ -1,8 +1,8 @@
 import type { SoundEvent } from './core/engine'
 
 /**
- * All sounds are synthesized with the Web Audio API: no audio files to license
- * or ship, and they work offline. Volume is controlled from the TV.
+ * Sounds are synthesized with the Web Audio API, so the app ships no audio files to license.
+ * A brand can replace them with recordings (see brand/README.md). Volume is set on the TV.
  */
 
 let ctx: AudioContext | null = null
@@ -28,6 +28,11 @@ export function unlockAudio(): void {
   if (a && a.ctx.state === 'suspended') void a.ctx.resume()
 }
 
+interface Out {
+  ctx: AudioContext
+  out: AudioNode
+}
+
 interface Tone {
   freq: number
   type?: OscillatorType
@@ -37,7 +42,7 @@ interface Tone {
   attack?: number
 }
 
-function tone({ ctx: audioCtx, out }: { ctx: AudioContext; out: AudioNode }, t: Tone) {
+function tone({ ctx: audioCtx, out }: Out, t: Tone) {
   const osc = audioCtx.createOscillator()
   const env = audioCtx.createGain()
   const t0 = audioCtx.currentTime + t.start
@@ -52,9 +57,7 @@ function tone({ ctx: audioCtx, out }: { ctx: AudioContext; out: AudioNode }, t: 
 }
 
 /** Gong: a few inharmonic partials with a long decay. */
-function gong(start: number) {
-  const a = audio()
-  if (!a) return
+function gong(a: Out, start: number) {
   const base = 98
   const partials: [number, number, number][] = [
     [1, 0.5, 3.8],
@@ -68,53 +71,100 @@ function gong(start: number) {
   }
 }
 
-/** Buzzer: two detuned square waves through a low-pass filter, like a gym horn. */
-function buzzer(start: number) {
-  const a = audio()
-  if (!a) return
-  const filter = a.ctx.createBiquadFilter()
-  filter.type = 'lowpass'
-  filter.frequency.value = 2200
-  filter.connect(a.out)
-  const t0 = a.ctx.currentTime + start
-  for (const freq of [220, 277]) {
-    const osc = a.ctx.createOscillator()
-    const env = a.ctx.createGain()
-    osc.type = 'square'
-    osc.frequency.value = freq
-    env.gain.setValueAtTime(0.0001, t0)
-    env.gain.linearRampToValueAtTime(0.16, t0 + 0.02)
-    env.gain.setValueAtTime(0.16, t0 + 1.1)
-    env.gain.linearRampToValueAtTime(0.0001, t0 + 1.3)
-    osc.connect(env).connect(filter)
-    osc.start(t0)
-    osc.stop(t0 + 1.35)
+/** Boxing bell: three quick strikes of a bright, inharmonic bell. */
+function bell(a: Out, start: number) {
+  const partials: [number, number, number][] = [
+    [1, 0.3, 0.9],
+    [2.76, 0.16, 0.6],
+    [5.4, 0.08, 0.35]
+  ]
+  for (let strike = 0; strike < 3; strike++) {
+    for (const [ratio, gain, duration] of partials) {
+      tone(a, { freq: 880 * ratio, start: start + strike * 0.28, duration, gain, attack: 0.003 })
+    }
   }
 }
 
-function beep(start: number, freq: number, duration = 0.16) {
+type Recorded = 'roundStart' | 'roundEnd'
+
+const recordings: Partial<Record<Recorded, AudioBuffer>> = {}
+
+/** Decodes the brand's recordings in the background; until they are ready, sounds are synthesized. */
+export function loadRecordings(urls: Record<Recorded, string | null>): void {
   const a = audio()
-  if (a) tone(a, { freq, start, duration, gain: 0.45 })
+  if (!a) return
+  for (const [name, url] of Object.entries(urls) as [Recorded, string | null][]) {
+    if (!url) continue
+    fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((data) => a.ctx.decodeAudioData(data))
+      .then((buffer) => {
+        recordings[name] = buffer
+      })
+      .catch(() => {}) // keep the synthesized sound
+  }
 }
 
-export function playEvents(events: SoundEvent[]): void {
+/** Plays the recording for `name`, or the synthesized fallback. */
+function play(a: Out, name: Recorded, start: number, fallback: () => void) {
+  const buffer = recordings[name]
+  if (!buffer) {
+    fallback()
+    return
+  }
+  const source = a.ctx.createBufferSource()
+  source.buffer = buffer
+  source.connect(a.out)
+  source.start(a.ctx.currentTime + start)
+}
+
+const beep = (a: Out, start: number, freq: number) =>
+  tone(a, { freq, start, duration: 0.16, gain: 0.45 })
+
+/** Seconds from now, on the audio clock, to start a sound so it comes out at `heardAt`. */
+function delayUntil(audioCtx: AudioContext, heardAt: number): number {
+  // Maps what the speakers play right now to performance.now(), output latency included.
+  const { contextTime = 0, performanceTime = 0 } = audioCtx.getOutputTimestamp?.() ?? {}
+  const when =
+    performanceTime > 0
+      ? contextTime + (heardAt - performanceTime) / 1000
+      : audioCtx.currentTime +
+        (heardAt - performance.now()) / 1000 -
+        (audioCtx.outputLatency || audioCtx.baseLatency || 0)
+  return Math.max(0, when - audioCtx.currentTime)
+}
+
+/**
+ * Plays `events` now, or so that they come out of the speakers at `heardAt` (a
+ * performance.now() instant): scheduled ahead, they sound exactly when the digits change.
+ * Returns a function that cancels them if they have not started yet.
+ */
+export function playEvents(events: SoundEvent[], heardAt?: number): () => void {
+  const a = audio()
+  if (!a || events.length === 0) return () => {}
+  const at = heardAt === undefined ? 0 : delayUntil(a.ctx, heardAt)
+  const startsAt = a.ctx.currentTime + at
+  const bus = a.ctx.createGain()
+  bus.connect(a.out)
+  const out = { ctx: a.ctx, out: bus }
   const hasEnd = events.includes('roundEnd')
   for (const e of events) {
     switch (e) {
       case 'roundEnd':
-        buzzer(0)
+        play(out, 'roundEnd', at, () => gong(out, at))
         break
-      case 'roundStart':
-        gong(hasEnd ? 1.4 : 0) // let the buzzer finish before the next round's gong
+      case 'roundStart': {
+        const start = at + (hasEnd ? 1.4 : 0) // let the gong ring before the next round starts
+        play(out, 'roundStart', start, () => bell(out, start))
         break
-      case 'warning':
-        beep(0, 880)
-        beep(0.25, 880)
-        break
+      }
       case 'countdown':
-        beep(0, 660)
+        beep(out, at, 660)
         break
       // no default
     }
+  }
+  return () => {
+    if (a.ctx.currentTime < startsAt) bus.disconnect()
   }
 }

@@ -290,16 +290,40 @@ export function getView(state: TimerState, now: number): TimerView {
   }
 }
 
+/**
+ * When the shown seconds change next (a phase end is one of those instants), or null when
+ * time is not running. Derived from the phase start, so every tick gets the same instant.
+ */
+export function nextSecondAt(state: TimerState, now: number): number | null {
+  const s = catchUp(state, now)
+  if (s.runningSince === null) return null
+  const start = s.runningSince - s.elapsedMs
+  if (isCountdown(s.phase)) {
+    const end = start + s.durationMs
+    return end - (Math.ceil((end - now) / 1000) - 1) * 1000
+  }
+  return isCountUp(s.phase) ? start + (Math.floor((now - start) / 1000) + 1) * 1000 : null
+}
+
+/** The sounds that belong to instant `at`: what changes across it. */
+export const eventsAt = (state: TimerState, at: number) =>
+  deriveEvents(getView(state, at - 1), getView(state, at + 1))
+
+/** Get-ready, rounds and rests beep on each of their last seconds. */
+export const COUNTDOWN_SEC = 10
+
+const inCountdown = (v: TimerView) =>
+  isCountdown(v.phase) && v.seconds >= 1 && v.seconds <= COUNTDOWN_SEC
+
 export type SoundEvent =
-  | 'roundStart' // gong
-  | 'roundEnd' // buzzer
-  | 'warning' // 10 seconds left in the round
-  | 'countdown' // 3-2-1 at the end of prep or rest
+  | 'roundStart' // bell
+  | 'roundEnd' // gong
+  | 'countdown' // every second of the last COUNTDOWN_SEC of a countdown phase
 
 /** Compares two consecutive timer snapshots and returns the sounds to play. */
 export function deriveEvents(prev: TimerView | null, next: TimerView): SoundEvent[] {
   const starts = next.phase === 'work' || isCountUp(next.phase)
-  if (!prev) return starts ? ['roundStart'] : []
+  if (!prev) return starts ? ['roundStart'] : inCountdown(next) ? ['countdown'] : []
 
   const out: SoundEvent[] = []
   if (prev.phase !== next.phase || prev.round !== next.round) {
@@ -310,10 +334,6 @@ export function deriveEvents(prev: TimerView | null, next: TimerView): SoundEven
   }
 
   if (next.paused || next.seconds >= prev.seconds) return out
-  if (next.phase === 'work' && prev.seconds > 10 && next.seconds <= 10 && next.seconds > 0)
-    out.push('warning')
-  if ((next.phase === 'prep' || next.phase === 'rest') && next.seconds >= 1 && next.seconds <= 3) {
-    out.push('countdown')
-  }
+  if (inCountdown(next)) out.push('countdown')
   return out
 }

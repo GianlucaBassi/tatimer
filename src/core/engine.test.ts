@@ -3,7 +3,9 @@ import { DEFAULT_CONFIG, type TimerConfig } from './config'
 import {
   createSession,
   deriveEvents,
+  eventsAt,
   getView,
+  nextSecondAt,
   reduce,
   type Phase,
   type TimerAction,
@@ -271,47 +273,79 @@ const view = (phase: Phase, seconds: number, extra: Partial<TimerView> = {}): Ti
 })
 
 describe('sounds', () => {
-  it('gong when starting straight from a round', () => {
+  it('bell when starting straight from a round', () => {
     expect(deriveEvents(null, view('work', 300))).toEqual(['roundStart'])
-    expect(deriveEvents(null, view('prep', 10))).toEqual([])
   })
 
-  it('3-2-1 at the end of prep and rest', () => {
-    expect(deriveEvents(view('prep', 4), view('prep', 3))).toEqual(['countdown'])
-    expect(deriveEvents(view('rest', 2), view('rest', 1))).toEqual(['countdown'])
-    expect(deriveEvents(view('rest', 5), view('rest', 4))).toEqual([])
+  it('beeps each of the last 10 seconds of get-ready, rounds and rests', () => {
+    for (const phase of ['prep', 'work', 'rest'] as const) {
+      expect(deriveEvents(view(phase, 11), view(phase, 10))).toEqual(['countdown'])
+      expect(deriveEvents(view(phase, 2), view(phase, 1))).toEqual(['countdown'])
+      expect(deriveEvents(view(phase, 12), view(phase, 11))).toEqual([])
+    }
   })
 
-  it('warning 10 seconds before the end of the round', () => {
-    expect(deriveEvents(view('work', 11), view('work', 10))).toEqual(['warning'])
-    expect(deriveEvents(view('work', 10), view('work', 9))).toEqual([])
-  })
-
-  it('warning even when an adjustment jumps past 10 seconds', () => {
-    expect(deriveEvents(view('work', 35), view('work', 5))).toEqual(['warning'])
+  it('a get-ready of 10 seconds or less beeps from its first second', () => {
+    expect(deriveEvents(null, view('prep', 10))).toEqual(['countdown'])
+    expect(deriveEvents(null, view('prep', 15))).toEqual([])
   })
 
   it('no sound when adding time or while paused', () => {
-    expect(deriveEvents(view('work', 5), view('work', 35))).toEqual([])
+    expect(deriveEvents(view('work', 5), view('work', 45))).toEqual([])
+    expect(deriveEvents(view('work', 45), view('work', 30))).toEqual([])
     expect(deriveEvents(view('prep', 4), view('prep', 3, { paused: true }))).toEqual([])
   })
 
-  it('buzzer at round end, gong at round start', () => {
+  it('gong at round end, bell at round start', () => {
     expect(deriveEvents(view('work', 1), view('rest', 60))).toEqual(['roundEnd'])
     expect(deriveEvents(view('rest', 1), view('work', 300, { round: 2 }))).toEqual(['roundStart'])
     expect(deriveEvents(view('prep', 1), view('work', 300))).toEqual(['roundStart'])
   })
 
-  it('buzzer and gong between rounds without rest', () => {
+  it('gong and bell between rounds without rest', () => {
     expect(deriveEvents(view('work', 1), view('work', 300, { round: 2 }))).toEqual([
       'roundEnd',
       'roundStart'
     ])
   })
 
-  it('buzzer when time is up, gong when golden score starts', () => {
+  it('gong when time is up, bell when golden score starts', () => {
     expect(deriveEvents(view('work', 1), view('timeUp', 0))).toEqual(['roundEnd'])
     expect(deriveEvents(view('timeUp', 0), view('golden', 0))).toEqual(['roundStart'])
     expect(deriveEvents(view('golden', 90), view('done', 0))).toEqual(['roundEnd'])
+  })
+})
+
+describe('sound timing', () => {
+  it('finds the next instant the shown seconds change', () => {
+    const s = createSession(cfg({ prepSec: 0, workSec: 60 }), 1000)
+    expect(nextSecondAt(s, 1000)).toBe(2000)
+    expect(nextSecondAt(s, 1999)).toBe(2000)
+    expect(nextSecondAt(s, 2000)).toBe(3000)
+    expect(nextSecondAt(s, 1300.25)).toBe(2000)
+  })
+
+  it('keeps the same instant across a pause', () => {
+    let s = createSession(cfg({ workSec: 60 }), 0)
+    s = act(s, { type: 'togglePause' }, 400)
+    expect(nextSecondAt(s, 900)).toBeNull()
+    s = act(s, { type: 'togglePause' }, 5000)
+    expect(nextSecondAt(s, 5000)).toBe(5600)
+  })
+
+  it('counts up from the phase start', () => {
+    const s = createSession(cfg({ mode: 'stopwatch' }), 250)
+    expect(nextSecondAt(s, 250)).toBe(1250)
+    expect(nextSecondAt(s, 3400)).toBe(4250)
+  })
+
+  it('tells the sounds of an upcoming instant', () => {
+    const s = createSession(cfg({ workSec: 60, restSec: 10, rounds: 2 }), 0)
+    expect(eventsAt(s, 30_000)).toEqual([])
+    expect(eventsAt(s, 50_000)).toEqual(['countdown'])
+    expect(eventsAt(s, 49_000)).toEqual([])
+    expect(eventsAt(s, 60_000)).toEqual(['roundEnd'])
+    expect(eventsAt(s, 61_000)).toEqual(['countdown'])
+    expect(eventsAt(s, 70_000)).toEqual(['roundStart'])
   })
 })

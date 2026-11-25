@@ -7,11 +7,18 @@ export interface BrandImage {
   light: string
 }
 
+export interface BrandSounds {
+  roundStart: string | null
+  roundEnd: string | null
+}
+
 export interface Brand {
   gymName: string
   primaryColor: string
   logo: BrandImage | null
   mark: BrandImage | null
+  /** Recorded sounds; the missing ones are synthesized. */
+  sounds: BrandSounds
   presets: Preset[]
   /** Language used until the user picks one in the settings. */
   defaultLanguage: string
@@ -40,6 +47,10 @@ function loadBrand(): Brand {
     primaryColor: HEX_COLOR.test(primary) ? primary : '#2E7D32',
     logo: image(brandAssets.logoDarkBg, brandAssets.logoLightBg),
     mark: image(brandAssets.markDarkBg, brandAssets.markLightBg),
+    sounds: {
+      roundStart: brandAssets.soundRoundStart,
+      roundEnd: brandAssets.soundRoundEnd
+    },
     presets: parsePresets(raw.presets) ?? DEFAULT_PRESETS,
     defaultLanguage: text(raw.defaultLanguage, 'it')
   }

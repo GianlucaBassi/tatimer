@@ -8,6 +8,7 @@ import { App } from './app'
 import { brand } from './brand'
 import { createI18n, DEFAULT_LANG, isLang } from './i18n'
 import { installRemote } from './remote'
+import { loadRecordings } from './sounds'
 import { loadLanguage, saveLanguage } from './storage'
 
 const saved = loadLanguage()
@@ -38,6 +39,7 @@ initSpatialNavigation({
   domNodeFocusOptions: { preventScroll: true }
 })
 installRemote()
+loadRecordings(brand.sounds)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

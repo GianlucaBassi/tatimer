@@ -14,6 +14,7 @@ interface BrandFile {
   gymName?: string
   logo?: { darkBg?: string; lightBg?: string } | null
   mark?: { darkBg?: string; lightBg?: string } | null
+  sounds?: { roundStart?: string; roundEnd?: string } | null
 }
 
 /** "Tatimer - <gym>", or just "Tatimer" without branding. Keep in sync with apply-brand.mjs. */
@@ -46,7 +47,9 @@ function brandPlugin(): Plugin {
         logoDarkBg: brand.logo?.darkBg,
         logoLightBg: brand.logo?.lightBg,
         markDarkBg: brand.mark?.darkBg,
-        markLightBg: brand.mark?.lightBg
+        markLightBg: brand.mark?.lightBg,
+        soundRoundStart: brand.sounds?.roundStart,
+        soundRoundEnd: brand.sounds?.roundEnd
       }
       const imports: string[] = []
       const entries: string[] = []
