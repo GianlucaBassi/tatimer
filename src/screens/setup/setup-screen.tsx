@@ -94,10 +94,7 @@ function PresetList({
         gap: 1.1,
         minHeight: 0,
         overflowY: 'auto',
-        scrollbarWidth: 'none',
-        // Room for the focus outline and zoom.
-        p: 1,
-        m: -1
+        scrollbarWidth: 'none'
       }}>
       <Box
         sx={{
@@ -135,7 +132,6 @@ function PresetList({
               )}
             </TvButton>
             <TvButton
-              tone='ghost'
               label={t('presets.delete', { name: title })}
               onPress={() => onDelete(preset)}
               sx={{ px: 1.6 }}>
@@ -381,7 +377,7 @@ export function SetupScreen({
               />
             </Box>
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: `1fr ${u(10)}`, gap: 1.8 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: `1fr ${u(10)}`, gap: 2.5 }}>
               <TvButton
                 tone='primary'
                 focusKey={START_KEY}

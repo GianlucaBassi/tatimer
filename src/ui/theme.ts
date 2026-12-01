@@ -132,14 +132,13 @@ export function createTvTheme(primary: string, mode: ThemeMode, textScale: TextS
             backgroundColor: COLORS.surfaceHi,
             fontFamily: 'inherit',
             fontWeight: 700,
-            transition: 'transform 90ms ease-out, background-color 90ms',
+            transition: 'background-color 90ms',
             '&[data-tone="ghost"]': { backgroundColor: 'transparent', color: COLORS.muted },
             // `data-focused` comes from the navigation library: focus shows even without window focus.
+            // Drawn inside the button, without zoom: focus never sticks out of the layout.
             [FOCUSED]: {
               outline: `${u(0.5)} solid ${COLORS.outline}`,
-              outlineOffset: u(0.25),
-              transform: 'scale(1.05)',
-              zIndex: 1,
+              outlineOffset: u(-0.9),
               backgroundColor: COLORS.focus
             },
             '&[data-tone="primary"], &[aria-pressed="true"]': {
