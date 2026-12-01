@@ -13,3 +13,10 @@ export function formatClock(totalSeconds: number): string {
 export function formatTimeOfDay(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
+
+/** Offset (ms) that makes a clock read hours:minutes now; seconds stay as they are. */
+export function clockOffset(now: Date, hours: number, minutes: number): number {
+  const target = new Date(now)
+  target.setHours(hours, minutes)
+  return target.getTime() - now.getTime()
+}

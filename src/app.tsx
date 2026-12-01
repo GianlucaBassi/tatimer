@@ -5,10 +5,11 @@ import { Toaster } from 'sonner'
 import { brand } from './brand'
 import { DEFAULT_CONFIG, type TimerConfig } from './core/config'
 import type { Preset } from './core/presets'
+import { ClockScreen } from './screens/clock/clock-screen'
 import { SetupScreen } from './screens/setup/setup-screen'
 import { TimerScreen } from './screens/timer/timer-screen'
 import * as settings from './storage'
-import { Stage } from './ui/layout'
+import { setClockOffset, Stage } from './ui/layout'
 import { COLORS, createTvTheme, fs, u } from './ui/theme'
 
 const initialConfig = () => settings.loadConfig() ?? brand.presets[0]?.config ?? DEFAULT_CONFIG
@@ -23,6 +24,8 @@ export function App() {
     [themeMode, textScale]
   )
   // A new key remounts the timer screen, so "start again" gets a fresh session.
+  // TVs and Fire TV Sticks offline keep the wrong time: it is checked at every start.
+  const [clockChecked, setClockChecked] = useState(false)
   const [session, setSession] = useState<{ config: TimerConfig; key: number } | null>(null)
 
   useEffect(() => settings.saveConfig(config), [config])
@@ -47,7 +50,14 @@ export function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Stage>
-        {session ? (
+        {!clockChecked ? (
+          <ClockScreen
+            onConfirm={(offset) => {
+              setClockOffset(offset)
+              setClockChecked(true)
+            }}
+          />
+        ) : session ? (
           <TimerScreen
             key={session.key}
             config={session.config}

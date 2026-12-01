@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createI18n, describeConfig, describePreset, formatDuration } from '../i18n'
 import { DEFAULT_CONFIG } from './config'
-import { formatClock, formatTimeOfDay } from './format'
+import { clockOffset, formatClock, formatTimeOfDay } from './format'
 import { DEFAULT_PRESETS, localize } from './presets'
 
 const itT = createI18n('it').t
@@ -19,6 +19,14 @@ describe('formatting', () => {
     expect(formatDuration(240, itT)).toBe('4 min')
     expect(formatDuration(30, itT)).toBe('30 s')
     expect(formatDuration(90, itT)).toBe('1 min 30 s')
+  })
+
+  it('computes the clock correction for a chosen time', () => {
+    const now = new Date(2026, 11, 1, 9, 5, 42)
+    const offset = clockOffset(now, 9, 20)
+    expect(offset).toBe(15 * 60_000)
+    expect(formatTimeOfDay(new Date(now.getTime() + offset))).toBe('09:20')
+    expect(clockOffset(now, 9, 5)).toBe(0)
   })
 
   it('formats the time of day in 24 h', () => {

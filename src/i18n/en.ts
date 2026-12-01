@@ -48,6 +48,13 @@ export const en: Messages = {
     deleted: 'Preset “{{name}}” deleted',
     cancel: 'Cancel'
   },
+  clock: {
+    title: 'Is the time right?',
+    hint: 'Fix it with the arrows, then press OK. If it is right, just press OK.',
+    increase: 'Increase',
+    decrease: 'Decrease',
+    legend: { change: 'Change', field: 'Hours / minutes', confirm: 'Confirm' }
+  },
   setup: {
     modeRounds: 'Rounds',
     modeStopwatch: 'Stopwatch',

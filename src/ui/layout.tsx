@@ -64,12 +64,25 @@ export function BrandLogo({ height }: { height: number }) {
   )
 }
 
+/**
+ * Correction to the device clock, set on the start-up time check: Fire TV Sticks and TVs often
+ * keep the wrong time when they stay offline.
+ */
+let clockOffsetMs = 0
+
+export const setClockOffset = (ms: number) => {
+  clockOffsetMs = ms
+}
+
+/** The corrected time of day. */
+export const timeOfDay = () => new Date(Date.now() + clockOffsetMs)
+
 /** Time of day, not the timer. */
 export function Clock({ size }: { size: number }) {
-  const [time, setTime] = useState(() => formatTimeOfDay(new Date()))
+  const [time, setTime] = useState(() => formatTimeOfDay(timeOfDay()))
 
   useEffect(() => {
-    const id = window.setInterval(() => setTime(formatTimeOfDay(new Date())), 1000)
+    const id = window.setInterval(() => setTime(formatTimeOfDay(timeOfDay())), 1000)
     return () => window.clearInterval(id)
   }, [])
 

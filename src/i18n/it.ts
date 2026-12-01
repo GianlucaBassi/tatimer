@@ -46,6 +46,13 @@ export const it = {
     deleted: 'Preset «{{name}}» eliminato',
     cancel: 'Annulla'
   },
+  clock: {
+    title: "L'orario è corretto?",
+    hint: 'Correggilo con le frecce, poi premi OK. Se è giusto, premi subito OK.',
+    increase: 'Aumenta',
+    decrease: 'Diminuisci',
+    legend: { change: 'Cambia', field: 'Ore / minuti', confirm: 'Conferma' }
+  },
   setup: {
     modeRounds: 'Round',
     modeStopwatch: 'Cronometro',
