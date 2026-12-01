@@ -231,8 +231,8 @@ export function SetupScreen({
   })
   const timeSteps = (field: 'workSec' | 'restSec') => [
     step(field, -60, t('steps.minus1m')),
-    step(field, -30, t('steps.minus30s')),
-    step(field, 30, t('steps.plus30s')),
+    step(field, -10, t('steps.minus10s')),
+    step(field, 10, t('steps.plus10s')),
     step(field, 60, t('steps.plus1m'))
   ]
   const unlimitedIcon = (size: number) => (

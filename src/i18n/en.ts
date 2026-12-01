@@ -26,6 +26,8 @@ export const en: Messages = {
     minus1m: '−1m',
     minus30s: '−30s',
     plus30s: '+30s',
+    minus10s: '−10s',
+    plus10s: '+10s',
     plus1m: '+1m',
     minus1: '−1',
     plus1: '+1',
@@ -93,7 +95,7 @@ export const en: Messages = {
     },
     legend: {
       pause: 'Pause',
-      seek: '−/+ 30 s',
+      seek: '−/+ 10 s',
       skip: '−/+ 1 min',
       nextRest: 'Next rest ±30 s',
       menu: 'Menu',

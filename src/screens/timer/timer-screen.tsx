@@ -112,7 +112,7 @@ export function TimerScreen({ config, preferences, onExit, onRestart }: TimerScr
         break
       case 'left':
       case 'right':
-        adjust(e.key === 'left' ? -30 : 30)
+        adjust(e.key === 'left' ? -10 : 10)
         break
       case 'rewind':
       case 'fastForward':
