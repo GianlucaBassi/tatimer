@@ -1,6 +1,6 @@
 import { sanitizeConfig, type TimerConfig } from './core/config'
 import { parsePresets, type Preset } from './core/presets'
-import { TEXT_SCALES, type TextScale, type ThemeMode } from './ui/theme'
+import { clampTextScale, type ThemeMode } from './ui/theme'
 
 /** localStorage. Failures are ignored: the app works without storage. */
 
@@ -54,7 +54,7 @@ export function saveLanguage(lang: string): void {
 export interface Preferences {
   soundOn: boolean
   themeMode: ThemeMode
-  textScale: TextScale
+  textScale: number
 }
 
 export function loadPreferences(): Preferences {
@@ -63,7 +63,7 @@ export function loadPreferences(): Preferences {
   return {
     soundOn: p.soundOn !== false,
     themeMode: p.themeMode === 'light' ? 'light' : 'dark',
-    textScale: TEXT_SCALES.find((s) => s === p.textScale) ?? 1
+    textScale: Number.isFinite(p.textScale) ? clampTextScale(Number(p.textScale)) : 1
   }
 }
 

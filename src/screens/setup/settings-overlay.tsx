@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, RESOURCES } from '../../i18n'
 import { Overlay } from '../../ui/overlay'
 import type { Preferences } from '../../storage'
-import { fs, iconSize, u, TEXT_SCALES } from '../../ui/theme'
+import { clampTextScale, fs, iconSize, TEXT_SCALE, u } from '../../ui/theme'
 import { TvButton } from '../../ui/tv-button'
 
 const button = { height: u(7), fontSize: fs(2.8) }
@@ -50,7 +50,7 @@ const THEME_ICONS = { dark: DarkModeTwoTone, light: LightModeTwoTone }
 
 export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOverlayProps) {
   const { t, i18n } = useTranslation()
-  const { soundOn, themeMode } = preferences
+  const { soundOn, themeMode, textScale } = preferences
   return (
     <Overlay
       title={t('settings.title')}
@@ -99,16 +99,19 @@ export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOver
       <Row
         icon={<FormatSizeTwoTone sx={iconSize(3.4)} />}
         label={t('settings.textSize')}>
-        {TEXT_SCALES.map((scale) => (
-          <TvButton
-            key={scale}
-            tone='ghost'
-            selected={preferences.textScale === scale}
-            onPress={() => onChange({ textScale: scale })}
-            sx={button}>
-            {t('settings.percent', { value: Math.round(scale * 100) })}
-          </TvButton>
-        ))}
+        <TvButton
+          onPress={() => onChange({ textScale: clampTextScale(textScale - TEXT_SCALE.step) })}
+          sx={button}>
+          {t('settings.textSmaller')}
+        </TvButton>
+        <Box sx={{ alignSelf: 'center', fontSize: fs(3.4), fontWeight: 700 }}>
+          {t('settings.percent', { value: Math.round(textScale * 100) })}
+        </Box>
+        <TvButton
+          onPress={() => onChange({ textScale: clampTextScale(textScale + TEXT_SCALE.step) })}
+          sx={button}>
+          {t('settings.textLarger')}
+        </TvButton>
       </Row>
       <Row
         icon={<TranslateTwoTone sx={iconSize(3.4)} />}

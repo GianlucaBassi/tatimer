@@ -149,6 +149,8 @@ export const it = {
     off: 'Disattivati',
     textSize: 'Dimensione testo',
     percent: '{{value}}%',
+    textSmaller: '−10%',
+    textLarger: '+10%',
     theme: 'Tema',
     dark: 'Scuro',
     light: 'Chiaro',

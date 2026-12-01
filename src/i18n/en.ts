@@ -146,6 +146,8 @@ export const en: Messages = {
     off: 'Off',
     textSize: 'Text size',
     percent: '{{value}}%',
+    textSmaller: '−10%',
+    textLarger: '+10%',
     theme: 'Theme',
     dark: 'Dark',
     light: 'Light',

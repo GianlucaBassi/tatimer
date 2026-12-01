@@ -7,12 +7,15 @@ import type { TimerView } from '../core/engine'
  */
 export const u = (n: number) => `calc(var(--u) * ${n})`
 export const iconSize = (n: number) => ({ fontSize: u(n) })
-/** Font size: the stage unit times the user's text size (see TEXT_SCALES). */
+/** Font size: the stage unit times the user's text size (see TEXT_SCALE). */
 export const fs = (n: number) => `calc(var(--u) * ${n} * var(--text-scale))`
 
-/** Text sizes offered in the settings. */
-export const TEXT_SCALES = [1, 1.15, 1.3] as const
-export type TextScale = (typeof TEXT_SCALES)[number]
+/** Text size range in the settings; above 1.3 the setup screen no longer fits. */
+export const TEXT_SCALE = { min: 0.9, max: 1.3, step: 0.1 }
+
+/** Keeps a text size in range, on a 10% step (no float drift after repeated steps). */
+export const clampTextScale = (scale: number) =>
+  Math.min(TEXT_SCALE.max, Math.max(TEXT_SCALE.min, Math.round(scale * 10) / 10))
 
 export type ThemeMode = 'dark' | 'light'
 
@@ -108,7 +111,7 @@ export function phaseRgb(v: TimerView): RGB {
 
 const FOCUSED = '&:focus, &[data-focused]'
 
-export function createTvTheme(primary: string, mode: ThemeMode, textScale: TextScale) {
+export function createTvTheme(primary: string, mode: ThemeMode, textScale: number) {
   const colors = PALETTES[mode]
   return createTheme({
     spacing: (n: number) => u(n),
