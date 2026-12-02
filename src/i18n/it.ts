@@ -155,6 +155,8 @@ export const it = {
     dark: 'Scuro',
     light: 'Chiaro',
     language: 'Lingua',
+    time: 'Orario',
+    adjustTime: 'Regola',
     close: 'Chiudi'
   }
 }

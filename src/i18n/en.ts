@@ -152,6 +152,8 @@ export const en: Messages = {
     dark: 'Dark',
     light: 'Light',
     language: 'Language',
+    time: 'Time',
+    adjustTime: 'Adjust',
     close: 'Close'
   }
 }

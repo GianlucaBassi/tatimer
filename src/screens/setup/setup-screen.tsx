@@ -191,6 +191,7 @@ interface SetupScreenProps {
   onPresetsChange: (presets: Preset[]) => void
   preferences: Preferences
   onPreferencesChange: (change: Partial<Preferences>) => void
+  onAdjustClock: () => void
 }
 
 export function SetupScreen({
@@ -200,7 +201,8 @@ export function SetupScreen({
   presets,
   onPresetsChange,
   preferences,
-  onPreferencesChange
+  onPreferencesChange,
+  onAdjustClock
 }: SetupScreenProps) {
   const { t } = useTranslation()
   const localize = useLocalize()
@@ -418,6 +420,7 @@ export function SetupScreen({
         <SettingsOverlay
           preferences={preferences}
           onChange={onPreferencesChange}
+          onAdjustClock={onAdjustClock}
           onClose={() => setSettingsOpen(false)}
         />
       )}

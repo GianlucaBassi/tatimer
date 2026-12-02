@@ -3,6 +3,7 @@ import ContrastTwoTone from '@mui/icons-material/ContrastTwoTone'
 import DarkModeTwoTone from '@mui/icons-material/DarkModeTwoTone'
 import FormatSizeTwoTone from '@mui/icons-material/FormatSizeTwoTone'
 import LightModeTwoTone from '@mui/icons-material/LightModeTwoTone'
+import ScheduleTwoTone from '@mui/icons-material/ScheduleTwoTone'
 import TranslateTwoTone from '@mui/icons-material/TranslateTwoTone'
 import VolumeOffTwoTone from '@mui/icons-material/VolumeOffTwoTone'
 import VolumeUpTwoTone from '@mui/icons-material/VolumeUpTwoTone'
@@ -43,12 +44,18 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
 interface SettingsOverlayProps {
   preferences: Preferences
   onChange: (change: Partial<Preferences>) => void
+  onAdjustClock: () => void
   onClose: () => void
 }
 
 const THEME_ICONS = { dark: DarkModeTwoTone, light: LightModeTwoTone }
 
-export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOverlayProps) {
+export function SettingsOverlay({
+  preferences,
+  onChange,
+  onAdjustClock,
+  onClose
+}: SettingsOverlayProps) {
   const { t, i18n } = useTranslation()
   const { soundOn, themeMode, textScale } = preferences
   return (
@@ -126,6 +133,16 @@ export function SettingsOverlay({ preferences, onChange, onClose }: SettingsOver
             {RESOURCES[lang].translation.languageName}
           </TvButton>
         ))}
+      </Row>
+      <Row
+        icon={<ScheduleTwoTone sx={iconSize(3.4)} />}
+        label={t('settings.time')}>
+        <TvButton
+          onPress={onAdjustClock}
+          sx={button}>
+          <ScheduleTwoTone sx={buttonIcon} />
+          {t('settings.adjustTime')}
+        </TvButton>
       </Row>
       <TvButton
         focusKey='settings-close'

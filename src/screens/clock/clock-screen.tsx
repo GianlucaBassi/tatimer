@@ -5,7 +5,14 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clockOffset } from '../../core/format'
 import { useRemote } from '../../remote'
-import { BrandLogo, KeyLegend, LEGEND_POSITION, RemoteKey, timeOfDay } from '../../ui/layout'
+import {
+  BrandLogo,
+  KeyLegend,
+  LEGEND_POSITION,
+  RemoteKey,
+  setClockOffset,
+  timeOfDay
+} from '../../ui/layout'
 import { fs, iconSize, u } from '../../ui/theme'
 
 type Field = 'hours' | 'minutes'
@@ -14,10 +21,10 @@ const LIMIT: Record<Field, number> = { hours: 24, minutes: 60 }
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /**
- * Start-up time check. The time shown is the device's: OK confirms it, the arrows correct it
+ * Time check, at start-up and from settings. OK confirms the time shown, the arrows correct it
  * (seconds are kept), and the correction applies to every clock in the app.
  */
-export function ClockScreen({ onConfirm }: { onConfirm: (offsetMs: number) => void }) {
+export function ClockScreen({ onConfirm }: { onConfirm: () => void }) {
   const { t } = useTranslation()
   const [field, setField] = useState<Field>('hours')
   // Follows the device clock until the user changes something.
@@ -33,8 +40,10 @@ export function ClockScreen({ onConfirm }: { onConfirm: (offsetMs: number) => vo
   const value = edited ?? { hours: now.getHours(), minutes: now.getMinutes() }
   const change = (f: Field, delta: number) =>
     setEdited({ ...value, [f]: (value[f] + delta + LIMIT[f]) % LIMIT[f] })
-  const confirm = () =>
-    onConfirm(edited ? clockOffset(timeOfDay(), edited.hours, edited.minutes) : 0)
+  const confirm = () => {
+    if (edited) setClockOffset(clockOffset(new Date(), edited.hours, edited.minutes))
+    onConfirm()
+  }
 
   useRemote((e) => {
     switch (e.key) {

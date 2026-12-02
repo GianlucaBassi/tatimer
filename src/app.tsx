@@ -9,7 +9,7 @@ import { ClockScreen } from './screens/clock/clock-screen'
 import { SetupScreen } from './screens/setup/setup-screen'
 import { TimerScreen } from './screens/timer/timer-screen'
 import * as settings from './storage'
-import { setClockOffset, Stage } from './ui/layout'
+import { Stage } from './ui/layout'
 import { COLORS, createTvTheme, fs, u } from './ui/theme'
 
 const initialConfig = () => settings.loadConfig() ?? brand.presets[0]?.config ?? DEFAULT_CONFIG
@@ -51,12 +51,7 @@ export function App() {
       <CssBaseline />
       <Stage>
         {!clockChecked ? (
-          <ClockScreen
-            onConfirm={(offset) => {
-              setClockOffset(offset)
-              setClockChecked(true)
-            }}
-          />
+          <ClockScreen onConfirm={() => setClockChecked(true)} />
         ) : session ? (
           <TimerScreen
             key={session.key}
@@ -74,6 +69,7 @@ export function App() {
             onPresetsChange={changePresets}
             preferences={preferences}
             onPreferencesChange={changePreferences}
+            onAdjustClock={() => setClockChecked(false)}
           />
         )}
       </Stage>
