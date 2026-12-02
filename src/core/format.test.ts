@@ -16,9 +16,9 @@ describe('formatting', () => {
   })
 
   it('formats durations in words', () => {
-    expect(formatDuration(240, itT)).toBe('4 min')
-    expect(formatDuration(30, itT)).toBe('30 s')
-    expect(formatDuration(90, itT)).toBe('1 min 30 s')
+    expect(formatDuration(240, itT)).toBe('4min')
+    expect(formatDuration(30, itT)).toBe('30s')
+    expect(formatDuration(90, itT)).toBe('1min 30s')
   })
 
   it('computes the clock correction for a chosen time', () => {
@@ -35,20 +35,17 @@ describe('formatting', () => {
 
   it('describes the default presets (Italian)', () => {
     expect(DEFAULT_PRESETS.map((p) => describeConfig(p.config, itT).join(' · '))).toEqual([
-      '5 round da 4 min · riposo 1 min 30 s',
-      '5 round da 5 min · riposo 1 min 30 s',
-      'round da 5 min · riposo 1 min 30 s · senza fine'
+      '5 round da 4min · riposo 1min 30s',
+      '5 round da 5min · riposo 1min 30s',
+      'round da 5min · riposo 1min 30s · senza fine'
     ])
   })
 
   it('describes presets in English', () => {
     const [fourMinutes, , openMat] = DEFAULT_PRESETS
-    expect(describeConfig(fourMinutes.config, enT)).toEqual([
-      '5 rounds of 4 min',
-      '1 min 30 s rest'
-    ])
+    expect(describeConfig(fourMinutes.config, enT)).toEqual(['5 rounds of 4min', '1min 30s rest'])
     expect(describeConfig({ ...DEFAULT_CONFIG, rounds: 1, goldenScore: true }, enT)).toEqual([
-      '5 min, then golden score'
+      '5min, then golden score'
     ])
     expect(localize(openMat.name!, 'en', (k) => enT(k as never))).toBe('Open mat')
   })
@@ -58,16 +55,16 @@ describe('formatting', () => {
       localize(text, 'it', (k) => itT(k as never))
     const [fourMinutes, , openMat] = DEFAULT_PRESETS
     expect(describePreset(fourMinutes, itT, itLocalize)).toEqual({
-      title: '5 round da 4 min',
-      subtitle: 'riposo 1 min 30 s'
+      title: '5 round da 4min',
+      subtitle: 'riposo 1min 30s'
     })
     expect(describePreset(openMat, itT, itLocalize)).toEqual({
       title: 'Open mat',
-      subtitle: 'round da 5 min · riposo 1 min 30 s · senza fine'
+      subtitle: 'round da 5min · riposo 1min 30s · senza fine'
     })
     expect(describePreset({ id: 'x', config: openMat.config }, itT, itLocalize)).toEqual({
-      title: 'Round da 5 min',
-      subtitle: 'riposo 1 min 30 s · senza fine'
+      title: 'Round da 5min',
+      subtitle: 'riposo 1min 30s · senza fine'
     })
   })
 
@@ -80,7 +77,7 @@ describe('formatting', () => {
     const describeIt = (c: Partial<typeof DEFAULT_CONFIG>) =>
       describeConfig({ ...DEFAULT_CONFIG, ...c }, itT).join(' · ')
     expect(describeIt({ mode: 'stopwatch' })).toBe('conta in avanti, senza limite')
-    expect(describeIt({ rounds: 1, workSec: 180 })).toBe('1 round da 3 min')
-    expect(describeIt({ rounds: 3, restSec: 0 })).toBe('3 round da 5 min · senza riposo')
+    expect(describeIt({ rounds: 1, workSec: 180 })).toBe('1 round da 3min')
+    expect(describeIt({ rounds: 3, restSec: 0 })).toBe('3 round da 5min · senza riposo')
   })
 })

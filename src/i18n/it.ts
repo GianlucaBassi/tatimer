@@ -2,9 +2,9 @@
 export const it = {
   languageName: 'Italiano',
   duration: {
-    seconds: '{{s}} s',
-    minutes: '{{m}} min',
-    minutesSeconds: '{{m}} min {{s}} s'
+    seconds: '{{s}}s',
+    minutes: '{{m}}min',
+    minutesSeconds: '{{m}}min {{s}}s'
   },
   preset: {
     stopwatch: 'conta in avanti, senza limite',
@@ -21,20 +21,20 @@ export const it = {
     ok: 'OK'
   },
   steps: {
-    minus1m: '−1m',
+    minus1m: '−1min',
     minus30s: '−30s',
     plus30s: '+30s',
     minus10s: '−10s',
     plus10s: '+10s',
-    plus1m: '+1m',
+    plus1m: '+1min',
     minus1: '−1',
     plus1: '+1',
     minus5s: '−5s',
     plus5s: '+5s'
   },
   delta: {
-    seconds: '{{sign}}{{s}} s',
-    minutes: '{{sign}}{{m}} min'
+    seconds: '{{sign}}{{s}}s',
+    minutes: '{{sign}}{{m}}min'
   },
   presets: {
     title: 'Preset',
@@ -93,9 +93,9 @@ export const it = {
     },
     legend: {
       pause: 'Pausa',
-      seek: '−/+ 10 s',
-      skip: '−/+ 1 min',
-      nextRest: 'Prossimo riposo ±30 s',
+      seek: '−/+ 10s',
+      skip: '−/+ 1min',
+      nextRest: 'Prossimo riposo ±30s',
       menu: 'Menu',
       exit: 'Esci (premi due volte)',
       toSetup: 'Torna alla configurazione'
